@@ -1,0 +1,8 @@
+[
+  {"key":"onepiece","name":"원피스 드레스","category":"dress","notice":"clothes"},
+  {"key":"set","name":"투피스 세트","category":"dress","notice":"clothes"},
+  {"key":"suit","name":"정장","category":"suit","notice":"clothes"},
+  {"key":"shoes","name":"구두","category":"shoes","notice":"shoes"},
+  {"key":"hair","name":"헤어 장식","category":"shoes","notice":"accessory"},
+  {"key":"tie","name":"보타이와 넥타이","category":"shoes","notice":"accessory"}
+]

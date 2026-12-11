@@ -1,0 +1,10 @@
+[
+  {"key":"dol","name":"돌잔치","page":"/dol/","menu":"돌복"},
+  {"key":"hwadong","name":"화동","page":"/hwadong/","menu":"화동"},
+  {"key":"concert","name":"연주회, 콩쿨","page":"/concert/","menu":"연주회, 콩쿨"},
+  {"key":"wedding","name":"결혼식 하객","page":null,"menu":null},
+  {"key":"entrance","name":"입학식","page":null,"menu":null},
+  {"key":"family","name":"가족사진","page":null,"menu":null},
+  {"key":"100days","name":"백일","page":null,"menu":null},
+  {"key":"birthday","name":"생일","page":null,"menu":null}
+]
