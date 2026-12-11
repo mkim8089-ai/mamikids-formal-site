@@ -1,0 +1,5 @@
+[
+  {"key":"dress","name":"드레스","url":"/dress/","who":"girl"},
+  {"key":"suit","name":"정장","url":"/suit/","who":"boy"},
+  {"key":"shoes","name":"구두와 소품","url":"/shoes/","who":null}
+]

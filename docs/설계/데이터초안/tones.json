@@ -1,0 +1,11 @@
+[
+  {"key":"white","name":"흰색"},
+  {"key":"ivory","name":"아이보리"},
+  {"key":"pink","name":"분홍"},
+  {"key":"red","name":"빨강"},
+  {"key":"blue","name":"파랑과 하늘"},
+  {"key":"navy","name":"남색"},
+  {"key":"beige","name":"베이지"},
+  {"key":"gray","name":"회색"},
+  {"key":"black","name":"검정"}
+]
