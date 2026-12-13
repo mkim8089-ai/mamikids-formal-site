@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>홈 시안 | 마미키즈 포멀</title>
+<style>
+/* 글꼴: 이 시안에 쓴 글자만 담은 작은 파일(docs/시안/도구/make-fonts.py 로 만듦) */
+@font-face{font-family:"본문";src:url("fonts/body-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"본문";src:url("fonts/body-600.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"제목A";src:url("fonts/a-500.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"제목A";src:url("fonts/a-700.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"제목B";src:url("fonts/b-400.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"제목B";src:url("fonts/b-800.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"제목C";src:url("fonts/c-400.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"제목C";src:url("fonts/c-700.woff2") format("woff2");font-weight:700;font-display:swap}
+
+:root{
+  --cream:#FBF1E3;      /* 기본 바탕 */
+  --paper:#FFFBF4;      /* 카드와 칸 바탕 */
+  --brown:#3B2416;      /* 글자, 단추 */
+  --brown-soft:#6A5142; /* 덜 중요한 글자 (크림 위 대비 6.6) */
+  --line:#8A6F5C;       /* 단추와 칸의 테두리 (크림 위 대비 3 넘음) */
+  --hair:#E8D9C3;       /* 칸을 가르는 옅은 줄 (꾸밈) */
+  --gold:#D9A21B;       /* 꾸밈 줄에만. 글자에 쓰지 않음 */
+  --serif:"제목A","Noto Serif KR",serif;
+  --sans:"본문","Pretendard","Noto Sans KR",system-ui,sans-serif;
+  --wrap:1160px;
+}
+body[data-font="b"]{--serif:"제목B","Nanum Myeongjo",serif}
+body[data-font="c"]{--serif:"제목C","Gowun Batang",serif}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--brown);font-family:var(--sans);font-size:16px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--brown);outline-offset:3px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 20px}
+.skip{position:absolute;left:8px;top:-60px;background:var(--brown);color:var(--cream);padding:12px 16px;z-index:50}
+.skip:focus{top:8px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none !important}
+body[data-view="now"] .only-full{display:none !important}
+body[data-view="full"] .only-now{display:none !important}
+
+/* 시안 안내 띠 (사이트에는 없는 것) */
+.mock{background:#fff;border-bottom:2px dashed var(--line);font-size:14px;line-height:1.5}
+.mock .wrap{padding-top:12px;padding-bottom:12px;display:grid;gap:10px}
+.mock strong{font-weight:600}
+.mock fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mock legend{float:left;margin-right:8px;font-weight:600;padding:0;line-height:44px}
+.mock button{min-height:44px;padding:0 12px;background:#fff;border:1px solid var(--line);border-radius:4px;cursor:pointer}
+.mock button[aria-pressed="true"]{background:var(--brown);color:#fff;border-color:var(--brown);font-weight:600}
+
+/* 머리 */
+.head{background:var(--cream);border-bottom:1px solid var(--hair)}
+.head-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:12px}
+.logo{display:inline-flex;flex-direction:column;align-items:center;text-decoration:none;line-height:1;padding:4px 0}
+.logo b{font-family:var(--serif);font-weight:700;font-size:26px;letter-spacing:-.01em}
+.logo span{display:flex;align-items:center;gap:8px;width:100%;margin-top:6px;font-size:11px;font-weight:600;letter-spacing:.42em;text-indent:.42em;justify-content:center}
+.logo span::before,.logo span::after{content:"";flex:1;height:1px;background:var(--gold)}
+.menu-btn{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--line);border-radius:4px;font-weight:600;cursor:pointer}
+.menu-btn i{display:block;width:16px;height:2px;background:var(--brown);box-shadow:0 5px 0 var(--brown),0 -5px 0 var(--brown)}
+.util{display:none}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--hair)}
+body[data-view="now"] .quick{grid-template-columns:repeat(2,1fr)}
+.quick a{min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;font-size:15px;font-weight:600;padding:0 4px;border-bottom:1px solid var(--hair)}
+.quick li:nth-last-child(-n+3) a{border-bottom:0}
+.panel{border-top:1px solid var(--hair);background:var(--paper);padding:8px 0 16px}
+.panel h2{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--brown-soft);padding:14px 0 4px}
+.panel a{display:flex;align-items:center;min-height:44px;text-decoration:none;border-bottom:1px solid var(--hair);font-weight:600}
+.nav{display:none}
+
+/* 단추 */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:4px;text-decoration:none;font-weight:600;border:1px solid var(--brown);background:var(--brown);color:var(--cream)}
+.btn.line{background:transparent;color:var(--brown);border-color:var(--line)}
+.more{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:4px}
+
+/* 큰 사진과 한 줄 소개 */
+.hero{padding:0 0 36px}
+.hero-photo{position:relative;background:var(--paper)}
+.hero-photo img{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:50% 12%}
+.hero-text{padding-top:28px}
+.hero h1{text-wrap:balance;font-family:var(--serif);font-weight:700;font-size:28px;line-height:1.4;letter-spacing:-.01em}
+.hero p{margin-top:12px;font-size:17px;color:var(--brown-soft)}
+.hero .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+
+/* 칸 공통 */
+.sec{padding:44px 0}
+.sec.tint{background:var(--paper);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.sec-h{font-family:var(--serif);font-weight:700;font-size:24px;line-height:1.4;margin-bottom:22px}
+.sec-h::after{content:"";display:block;width:36px;height:2px;background:var(--gold);margin-top:12px}
+.sec-foot{margin-top:18px;display:flex;flex-wrap:wrap;gap:4px 24px}
+
+/* 사진이 든 큰 단추 */
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tiles.three{grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{display:block;text-decoration:none;background:var(--paper);border:1px solid var(--hair)}
+.tile img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.tile span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:6px 4px;font-family:var(--serif);font-weight:700;font-size:17px;line-height:1.3;border-top:1px solid var(--gold)}
+.tiles.three .tile span{font-size:15px}
+
+/* 대여 세 걸음 */
+.steps{display:grid;gap:14px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;padding:18px;background:var(--cream);border:1px solid var(--hair)}
+.steps li::before{counter-increment:s;content:counter(s);width:44px;height:44px;border-radius:50%;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;font-size:20px}
+.steps h3{font-size:18px;font-weight:600}
+.steps p{margin-top:4px;color:var(--brown-soft)}
+
+/* 세 걱정 */
+.worries{display:grid;gap:0;border-top:1px solid var(--brown)}
+.worries li{padding:18px 0;border-bottom:1px solid var(--hair)}
+.worries h3{font-size:18px;font-weight:600}
+.worries p{margin-top:4px;color:var(--brown-soft)}
+
+/* 옷 카드 */
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:20px 12px}
+.card{display:block;text-decoration:none}
+.card img{width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--paper);border:1px solid var(--hair)}
+.card h3{font-size:15px;font-weight:600;line-height:1.45;margin-top:10px}
+.card .tags{display:flex;gap:6px;margin-top:8px}
+.card .tags span{font-size:13px;font-weight:600;padding:1px 8px;border:1px solid var(--line);border-radius:2px}
+.card .price{margin-top:6px;font-size:14px}
+
+/* 매장 */
+.store{display:grid;gap:10px}
+.store .btn{justify-self:start;margin-top:10px}
+
+/* 값이 오면 채워지는 자리 (시안에서만 보이는 표시) */
+.slot{display:inline-block;border:1px dashed var(--line);border-radius:2px;padding:0 6px;font-size:14px;color:var(--brown-soft);background:rgba(255,255,255,.6)}
+.foot .slot{color:#E9DCCB;background:transparent;border-color:#B49C89}
+
+/* 맨 아래 */
+.foot{background:var(--brown);color:var(--cream);border-top:3px solid var(--gold);padding:36px 0 40px;font-size:14px}
+.foot a{color:var(--cream)}
+.foot .logo b{font-size:22px}
+.foot-menu{display:flex;flex-wrap:wrap;gap:0 6px;margin-left:-8px;margin:18px 0 14px;padding-bottom:14px;border-bottom:1px solid #6A5142}
+.foot-menu a{padding:0 8px;min-width:44px;justify-content:center}
+.foot-menu a,.foot-legal a,.foot-info a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:600}
+.foot-info{display:grid;gap:6px;line-height:1.7}
+.foot-legal{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:10px}
+.foot-legal a,.foot-info a{text-decoration:underline;text-underline-offset:4px}
+
+/* 휴대폰 아래 띠 */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:var(--brown);border-top:2px solid var(--gold)}
+.bar a{min-height:56px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--cream);text-decoration:none;font-size:14px;font-weight:600;line-height:1.3;padding:4px;border-left:1px solid #6A5142}
+.bar li:first-child a{border-left:0}
+body[data-view="full"]{padding-bottom:58px}
+
+@media (min-width:960px){
+  body{font-size:17px}
+  body[data-view="full"]{padding-bottom:0}
+  .bar,.menu-btn,.quick,.panel{display:none !important}
+  .mock .wrap{grid-template-columns:1fr auto auto;align-items:center;gap:24px}
+  .head-top{padding-top:20px;padding-bottom:16px}
+  .logo b{font-size:32px}
+  .util{display:flex;align-items:center;gap:8px}
+  .util a{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;text-decoration:none;font-weight:600;font-size:15px}
+  .util a.btn{min-height:44px;font-size:15px;padding:0 18px}
+  .nav{display:block;border-top:1px solid var(--hair)}
+  .nav ul{display:flex;justify-content:center;gap:4px}
+  .nav a{display:flex;align-items:center;min-height:52px;padding:0 20px;text-decoration:none;font-weight:600;font-size:16px}
+  .nav a:hover{text-decoration:underline;text-underline-offset:6px}
+  .nav li.gap{margin-left:20px;padding-left:20px;position:relative}
+  .nav li.gap::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:1px;background:var(--gold)}
+  .hero{padding:56px 0 72px}
+  .hero .wrap{display:grid;grid-template-columns:1fr 460px;gap:72px;align-items:center}
+  .hero-photo{order:2;padding:10px;border:1px solid var(--gold)}
+  .hero-text{padding-top:0}
+  .hero-photo img{aspect-ratio:4/5;object-position:50% 50%}
+  .hero h1{font-size:44px;line-height:1.35}
+  .hero p{font-size:20px;margin-top:18px}
+  .hero .acts{margin-top:32px}
+  .sec{padding:72px 0}
+  .sec-h{font-size:30px;margin-bottom:32px}
+  .tiles{gap:24px}
+  .tiles.three{gap:24px}
+  .tiles.two{grid-template-columns:repeat(2,1fr);max-width:760px}
+  .tile span,.tiles.three .tile span{font-size:20px;min-height:64px}
+  .steps{grid-template-columns:repeat(3,1fr);gap:24px}
+  .steps li{padding:26px 24px}
+  .worries{grid-template-columns:repeat(3,1fr);gap:0 40px;border-top:0}
+  .worries li{border-top:1px solid var(--brown);border-bottom:0;padding:20px 0 0}
+  .cards{grid-template-columns:repeat(4,1fr);gap:24px}
+  .card h3{font-size:16px}
+  .store{max-width:640px}
+  .foot{padding:56px 0}
+}
+</style>
+</head>
+<body data-view="full" data-font="a">
+
+<aside class="mock" aria-label="시안 안내">
+  <div class="wrap">
+    <p><strong>홈 시안 (2026-12-14, 사이트에 이 띠는 없어요)</strong> 옷 이름과 행사 사진은 임시로 넣은 것이고, 점선 칸은 값이 정해지면 채워지는 자리예요.</p>
+    <fieldset id="pick-font">
+      <legend>제목 글꼴</legend>
+      <button type="button" data-v="a" aria-pressed="true">A 노토 세리프</button>
+      <button type="button" data-v="b" aria-pressed="false">B 나눔명조</button>
+      <button type="button" data-v="c" aria-pressed="false">C 고운바탕</button>
+    </fieldset>
+    <fieldset id="pick-view">
+      <legend>보기</legend>
+      <button type="button" data-v="full" aria-pressed="true">다 채워진 모습</button>
+      <button type="button" data-v="now" aria-pressed="false">지금 있는 것만</button>
+    </fieldset>
+  </div>
+</aside>
+
+<a class="skip" href="#main">본문 바로가기</a>
+
+<header class="head">
+  <div class="wrap head-top">
+    <a class="logo" href="#"><b>mamikids</b> <span>FORMAL</span> <em class="vh">마미키즈 포멀 홈</em></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="panel"><i aria-hidden="true"></i>메뉴</button>
+    <div class="util">
+      <a class="only-full" href="#">전화 <span class="slot">번호</span></a>
+      <a class="only-full" href="#">카카오톡</a>
+      <a class="btn" href="#">매장 피팅 예약</a>
+    </div>
+  </div>
+  <nav class="wrap" aria-label="옷 보기">
+    <ul class="quick">
+      <li class="only-full"><a href="#">돌복</a></li>
+      <li class="only-full"><a href="#">화동</a></li>
+      <li class="only-full"><a href="#">연주회, 콩쿨</a></li>
+      <li><a href="#">드레스</a></li>
+      <li><a href="#">정장</a></li>
+      <li class="only-full"><a href="#">구두와 소품</a></li>
+    </ul>
+  </nav>
+  <div class="panel" id="panel" hidden>
+    <div class="wrap">
+      <h2>옷 보기</h2>
+      <ul>
+        <li class="only-full"><a href="#">돌복</a></li>
+        <li class="only-full"><a href="#">화동</a></li>
+        <li class="only-full"><a href="#">연주회, 콩쿨</a></li>
+        <li><a href="#">드레스</a></li>
+        <li><a href="#">정장</a></li>
+        <li class="only-full"><a href="#">구두와 소품</a></li>
+      </ul>
+      <h2>이용 안내</h2>
+      <ul>
+        <li><a href="#">대여 안내</a></li>
+        <li><a href="#">사이즈 안내</a></li>
+        <li><a href="#">자주 묻는 질문</a></li>
+        <li><a href="#">매장 피팅 예약</a></li>
+        <li class="only-full"><a href="#">브랜드 이야기</a></li>
+      </ul>
+    </div>
+  </div>
+  <nav class="nav" aria-label="메뉴">
+    <ul class="wrap">
+      <li class="only-full"><a href="#">돌복</a></li>
+      <li class="only-full"><a href="#">화동</a></li>
+      <li class="only-full"><a href="#">연주회, 콩쿨</a></li>
+      <li><a href="#">드레스</a></li>
+      <li><a href="#">정장</a></li>
+      <li class="only-full"><a href="#">구두와 소품</a></li>
+      <li class="gap"><a href="#">대여 안내</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main">
+
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-photo"><img src="img/hero-d01.jpg" width="1200" height="1500" alt="층층이 튤 치마가 달린 아이보리 드레스를 입은 아이"></div>
+      <div class="hero-text">
+        <h1>아이 정장, 드레스, 돌복을 빌려 드리고 판매해요.</h1>
+        <p class="only-full">하남 미사 매장에서 입어 보고 고를 수 있어요.</p>
+        <div class="acts">
+          <a class="btn" href="#">대여 안내 보기</a>
+          <a class="btn line" href="#">매장 피팅 예약</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec tint only-full" aria-labelledby="h-event">
+    <div class="wrap">
+      <h2 class="sec-h" id="h-event">행사로 찾기</h2>
+      <ul class="tiles three">
+        <li><a class="tile" href="#"><img src="img/tile-dol.jpg" width="640" height="800" alt="" loading="lazy"><span>돌복</span></a></li>
+        <li><a class="tile" href="#"><img src="img/tile-hwadong.jpg" width="640" height="800" alt="" loading="lazy"><span>화동</span></a></li>
+        <li><a class="tile" href="#"><img src="img/tile-concert.jpg" width="640" height="800" alt="" loading="lazy"><span>연주회, 콩쿨</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-kind">
+    <div class="wrap">
+      <h2 class="sec-h" id="h-kind">옷으로 찾기</h2>
+      <ul class="tiles two">
+        <li><a class="tile" href="#"><img src="img/tile-dress.jpg" width="640" height="800" alt="" loading="lazy"><span>드레스</span></a></li>
+        <li><a class="tile" href="#"><img src="img/tile-suit.jpg" width="640" height="800" alt="" loading="lazy"><span>정장</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec tint" aria-labelledby="h-steps">
+    <div class="wrap">
+      <h2 class="sec-h" id="h-steps">대여는 이렇게 해요</h2>
+      <ol class="steps">
+        <li><div><h3>예약 신청</h3><p>옷과 호수, 행사일을 적어 보내 주세요. 빌릴 수 있는지 확인하고 연락드려요.</p></div></li>
+        <li><div><h3>받아서 입기</h3><p>결제하시면 예약이 확정돼요. 행사 전에 옷을 받아 미리 입혀 보세요.</p></div></li>
+        <li><div><h3>돌려주기</h3><p>세탁하지 말고 그대로 돌려 주세요.</p></div></li>
+      </ol>
+      <p class="sec-foot"><a class="more" href="#">대여 안내 보기</a></p>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-worry">
+    <div class="wrap">
+      <h2 class="sec-h" id="h-worry">빌리기 전에 걱정되는 것</h2>
+      <ul class="worries">
+        <li>
+          <h3>사이즈가 걱정될 때</h3>
+          <p>신청할 때 아이 키와 몸무게를 적어 주시면 호수를 함께 봐 드려요.</p>
+          <p class="only-full"><span class="slot">안 맞을 때 해 드리는 것 (정할 것 30)</span></p>
+        </li>
+        <li>
+          <h3>옷을 더럽혔을 때</h3>
+          <p>세탁하지 말고 그대로 돌려 주세요.</p>
+          <p class="only-full"><span class="slot">값을 받지 않는 범위 (정할 것 31)</span></p>
+        </li>
+        <li>
+          <h3>제때 받을 수 있을지</h3>
+          <p class="only-full"><span class="slot">토요일 행사라면 언제 받고 언제 돌려주는지 (정할 것 21)</span></p>
+          <p class="only-now"><a class="more" href="#">대여 안내에서 보기</a></p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec tint" aria-labelledby="h-new">
+    <div class="wrap">
+      <h2 class="sec-h" id="h-new">새로 들어온 옷</h2>
+      <ul class="cards">
+        <li><a class="card" href="#"><img src="img/card-d01.jpg" width="640" height="800" alt="" loading="lazy"><h3>아이보리 튤 드레스</h3><p class="tags only-full"><span>대여</span><span>구매</span></p><p class="price only-full">대여 <span class="slot">값</span>원부터</p></a></li>
+        <li><a class="card" href="#"><img src="img/card-s03.jpg" width="640" height="800" alt="" loading="lazy"><h3>아이보리 정장 남색 테두리</h3><p class="tags only-full"><span>대여</span></p><p class="price only-full">대여 <span class="slot">값</span>원부터</p></a></li>
+        <li><a class="card" href="#"><img src="img/card-d08.jpg" width="640" height="800" alt="" loading="lazy"><h3>빨강 가디건과 튤 스커트</h3><p class="tags only-full"><span>구매</span></p><p class="price only-full">구매 <span class="slot">값</span>원</p></a></li>
+        <li><a class="card" href="#"><img src="img/card-d09.jpg" width="640" height="800" alt="" loading="lazy"><h3>하늘빛 회색 가디건과 튤 스커트</h3><p class="tags only-full"><span>대여</span><span>구매</span></p><p class="price only-full">대여 <span class="slot">값</span>원부터</p></a></li>
+      </ul>
+      <p class="sec-foot"><a class="more" href="#">드레스 모두 보기</a><a class="more" href="#">정장 모두 보기</a></p>
+    </div>
+  </section>
+
+  <section class="sec only-full" aria-labelledby="h-store">
+    <div class="wrap">
+      <h2 class="sec-h" id="h-store">하남 미사 매장</h2>
+      <div class="store">
+        <p><span class="slot">예약제인지와 여는 요일, 시간 (정할 것 4)</span></p>
+        <p><span class="slot">매장 주소 (정할 것 10)</span></p>
+        <a class="btn" href="#">매장 피팅 예약</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <a class="logo" href="#"><b>mamikids</b> <span>FORMAL</span> <em class="vh">마미키즈 포멀 홈</em></a>
+    <ul class="foot-menu">
+      <li class="only-full"><a href="#">돌복</a></li>
+      <li class="only-full"><a href="#">화동</a></li>
+      <li class="only-full"><a href="#">연주회, 콩쿨</a></li>
+      <li><a href="#">드레스</a></li>
+      <li><a href="#">정장</a></li>
+      <li class="only-full"><a href="#">구두와 소품</a></li>
+      <li><a href="#">대여 안내</a></li>
+      <li><a href="#">사이즈 안내</a></li>
+      <li><a href="#">자주 묻는 질문</a></li>
+      <li><a href="#">매장 피팅 예약</a></li>
+    </ul>
+    <div class="foot-info">
+      <p>상호 유한회사 코디업 <span class="only-full">/ 대표 <span class="slot">이름</span></span></p>
+      <p class="only-full">주소 <span class="slot">등록된 주소</span></p>
+      <p class="only-full">전화 <span class="slot">번호</span> / 메일 <span class="slot">주소</span></p>
+      <p class="only-full">사업자등록번호 <span class="slot">번호</span> <a href="#">사업자정보 확인</a></p>
+      <p class="only-full">통신판매업 신고 <span class="slot">번호와 신고 받은 기관</span></p>
+      <p class="only-full">호스팅 서비스 <span class="slot">회사 이름</span></p>
+    </div>
+    <ul class="foot-legal">
+      <li><a href="#">이용약관</a></li>
+      <li><a href="#">대여 약관</a></li>
+      <li><a href="#">개인정보처리방침</a></li>
+    </ul>
+  </div>
+</footer>
+
+<nav class="bar only-full" aria-label="바로 가기">
+  <ul style="display:contents">
+    <li><a href="#">전화</a></li>
+    <li><a href="#">카카오톡</a></li>
+    <li><a href="#">대여 안내</a></li>
+    <li><a href="#">매장<br>피팅 예약</a></li>
+  </ul>
+</nav>
+
+<script>
+(function(){
+  function group(id,attr){
+    var box=document.getElementById(id);
+    box.addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b) return;
+      document.body.setAttribute(attr,b.dataset.v);
+      box.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+    });
+  }
+  group('pick-font','data-font'); group('pick-view','data-view');
+  var mb=document.querySelector('.menu-btn'), panel=document.getElementById('panel');
+  mb.addEventListener('click',function(){
+    var open=mb.getAttribute('aria-expanded')==='true';
+    mb.setAttribute('aria-expanded',open?'false':'true'); panel.hidden=open;
+  });
+})();
+</script>
+</body>
+</html>
