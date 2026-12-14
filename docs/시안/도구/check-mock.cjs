@@ -1,5 +1,5 @@
 // 시안을 390 과 1440 폭에서 열어 보고 화면을 찍는다.
-// 쓰는 법: node docs/시안/도구/check-mock.cjs 홈 [axe.min.js 의 자리]   (홈 자리에 목록 같은 시안 이름)
+// 쓰는 법: node docs/시안/도구/check-mock.cjs 홈 [axe.min.js 의 자리]   (홈 자리에 목록, 상세 같은 시안 이름)
 // 보는 것: 가로 스크롤, 깨진 사진, 44px 보다 작은 단추와 링크, 가운뎃점, 칸 밖으로 넘친 글자,
 //          글꼴이 실제로 걸렸는지, (axe 가 있으면) 글자 대비와 접근성.
 const { chromium } = require('playwright');
@@ -85,6 +85,85 @@ async function listTests(page, width, view, say, shots) {
   await p2.close();
 }
 
+// 상세 시안만: 사진 넘기기, 호수 고르기, 붙어 따라오는 단추, 크게 보기, 주소 보내기를 눌러 본다.
+async function detailTests(page, width, view, say, shots) {
+  const pd = view === 'full' ? '.pd.only-full' : '.pd.only-now';
+  const total = view === 'full' ? 5 : 3;
+  if (await page.evaluate(() => document.querySelector('.menu-btn').getAttribute('aria-expanded') === 'true')) await page.click('.menu-btn');
+  const cur = () => page.evaluate(s => { const l = [...document.querySelectorAll(s + ' .shot-list > li')]; return { n: l.length, shown: l.filter(x => !x.hidden).length, i: l.findIndex(x => !x.hidden), now: document.querySelector(s + ' .now').textContent, th: [...document.querySelectorAll(s + ' .thumbs button')].findIndex(b => b.getAttribute('aria-current') === 'true') }; }, pd);
+  let c = await cur();
+  say(c.n === total && c.shown === 1 && c.i === 0 && c.now === '1', `사진 ${c.n}장 가운데 첫 장만 보임`);
+  await page.click(pd + ' .next'); c = await cur();
+  say(c.i === 1 && c.now === '2' && c.th === 1, `'다음 사진'을 누르면 둘째 장, 숫자와 작은 사진도 따라감 (${c.now} / ${c.n})`);
+  await page.click(pd + ' .prev'); await page.click(pd + ' .prev'); c = await cur();
+  say(c.i === total - 1, `첫 장에서 '앞 사진'을 누르면 마지막 장 (${c.now})`);
+  await page.locator(pd + ' .thumbs button').nth(2).click(); c = await cur();
+  say(c.i === 2 && c.shown === 1, '작은 사진을 누르면 그 장이 보임');
+  const loaded = await page.evaluate(async s => { const im = document.querySelector(s + ' .shot-list > li:not([hidden]) img'); if (!im.complete) await new Promise(r => { im.onload = im.onerror = r; }); return im.naturalWidth; }, pd);
+  say(loaded === 1200, `넘긴 사진이 깨지지 않음 (폭 ${loaded})`);
+
+  await page.click(pd + ' .zoom-btn');
+  const z = await page.evaluate(async () => { const d = document.querySelector('.zoom'), im = d.querySelector('img'); if (!im.complete) await new Promise(r => { im.onload = im.onerror = r; }); return { open: d.open, w: im.getBoundingClientRect().width, src: im.getAttribute('src') }; });
+  say(z.open && z.src.endsWith('-3.jpg'), `'크게 보기'를 누르면 보던 사진이 큰 창에 뜸 (${z.src})`);
+  await page.click('.zoom-box img');
+  const z2 = await page.evaluate(() => document.querySelector('.zoom img').getBoundingClientRect().width);
+  say(z2 > z.w * 1.9, `큰 창의 사진을 누르면 두 배로 커짐 (${Math.round(z.w)} → ${Math.round(z2)})`);
+  if (width === 390 && view === 'full') await page.screenshot({ path: path.join(shots, '상세_390_사진크게.jpg'), type: 'jpeg', quality: 80 });
+  await page.click('.zoom-close');
+  say(await page.evaluate(() => !document.querySelector('.zoom').open), "'닫기'를 누르면 닫힘");
+  await page.click(pd + ' .thumbs button >> nth=0');
+
+  await page.click(pd + ' .share');
+  await page.waitForTimeout(200);
+  say((await page.textContent(pd + ' .share-msg')).length > 0, `'이 옷 주소 보내기'를 누르면 알림 글이 뜸 (${(await page.textContent(pd + ' .share-msg')).slice(0, 14)}…)`);
+
+  if (view === 'now') {
+    const n = await page.evaluate(s => document.querySelectorAll(s + ' .rent,' + s + ' .buy,' + s + ' .sbtn,' + s + ' .pd-price').length, pd);
+    say(n === 0, '지금 있는 것만: 값, 호수, 대여와 구매 단추가 없음');
+    say(await page.locator('.buybar').isHidden(), '지금 있는 것만: 붙어 따라오는 단추가 없음');
+    return;
+  }
+  const href = () => page.getAttribute(pd + ' .cta .rent', 'href');
+  say((await href()) === '#apply?item=d08&color=rd', `호수를 고르기 전의 신청 주소 (${await href()})`);
+  await page.click(pd + ' .sbtn[data-v="b"]');
+  say((await href()).endsWith('&size=b') && (await page.textContent(pd + ' .size-note')).includes('호수 나'), `호수를 고르면 신청 주소와 알림에 적힘 (${await href()})`);
+  say((await page.locator(pd + ' .sbtn[aria-pressed="true"]').count()) === 1, '호수는 하나만 골라짐');
+  await page.click(pd + ' .sbtn[data-v="d"]', { force: true });
+  say((await page.getAttribute(pd + ' .sbtn[data-v="b"]', 'aria-pressed')) === 'true' && (await page.getAttribute(pd + ' .sbtn[data-v="d"]', 'aria-pressed')) === 'false', '지금 없는 호수는 눌러도 골라지지 않음');
+  await page.click(pd + ' .sbtn[data-v="c"]');
+  say(await page.locator(pd + ' .cta .rent').isHidden() && await page.locator(pd + ' .cta .buy').isVisible() && (await page.textContent(pd + ' .size-note')).includes('구매만'), "구매만 되는 호수를 고르면 '대여 예약 신청'이 빠지고 까닭이 글로 보임");
+  await page.click(pd + ' .sbtn[data-v="c"]');
+  say(await page.locator(pd + ' .cta .rent').isVisible() && (await href()) === '#apply?item=d08&color=rd', '다시 누르면 풀림');
+  await page.click(pd + ' .help summary');
+  say(await page.locator(pd + ' .help .links a').first().isVisible(), "'호수를 모르겠으면'을 누르면 갈 길이 보임");
+
+  await page.click(pd + ' .sbtn[data-v="a"]');
+  if (width < 800) {
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(150);
+    await page.evaluate(s => document.querySelector(s + ' .cta').scrollIntoView({ block: 'center' }), pd); await page.waitForTimeout(200);
+    say(await page.locator('.buybar').isHidden(), '단추 묶음이 화면 안에 있을 때는 아래에 붙는 단추가 없음(같은 단추가 두 번 보이지 않음)');
+    await page.setViewportSize({ width, height: 1500 });
+    await page.evaluate(s => window.scrollTo(0, document.querySelector(s + ' .sizes').getBoundingClientRect().top + scrollY - 300), pd);
+    await page.screenshot({ path: path.join(shots, '상세_390_호수고른모습.jpg'), type: 'jpeg', quality: 80 });
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate(() => document.getElementById('h-rules').scrollIntoView()); await page.waitForTimeout(250);
+    const b = await page.evaluate(() => { const el = document.querySelector('.buybar'), r = el.getBoundingClientRect(); return { hidden: el.hidden, bottom: Math.round(innerHeight - r.bottom), h: Math.round(r.height), href: el.querySelector('.rent').getAttribute('href') }; });
+    say(!b.hidden && b.bottom === 0 && b.href.endsWith('&size=a'), `아래로 내리면 '대여 예약 신청'과 '구매하기'가 화면 아래에 붙음 (높이 ${b.h}, 고른 호수가 주소에 적힘)`);
+    const covered = await page.evaluate(() => { const bar = document.querySelector('.buybar').getBoundingClientRect(); window.scrollTo(0, document.documentElement.scrollHeight); const last = document.querySelector('.foot-legal').getBoundingClientRect(); return last.bottom > bar.top; });
+    say(!covered, '맨 아래까지 내려도 붙은 단추가 맨 아래 글을 가리지 않음');
+    await page.screenshot({ path: path.join(shots, '상세_390_붙어따라오는단추.jpg'), type: 'jpeg', quality: 80 });
+    await page.evaluate(() => document.getElementById('h-rules').scrollIntoView()); await page.waitForTimeout(200);
+    await page.screenshot({ path: path.join(shots, '상세_390_알아둘것.jpg'), type: 'jpeg', quality: 80 });
+  } else {
+    await page.evaluate(() => document.getElementById('h-rules').scrollIntoView()); await page.waitForTimeout(200);
+    say(await page.locator('.buybar').isHidden(), '넓은 화면에서는 아래에 붙는 단추가 없음');
+  }
+  const small = await page.evaluate(() => [...document.querySelectorAll('a,button')].filter(el => { const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(el).visibility !== 'hidden' && !el.classList.contains('skip') && (b.height < 44 || b.width < 44); }).map(el => el.textContent.trim().slice(0, 20)));
+  say(small.length === 0, `눌러 본 뒤에도 44px 보다 작은 단추 없음 ${small.join(' | ')}`);
+  const sc = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  say(sc <= 0, `눌러 본 뒤에도 가로 스크롤 없음 (${sc})`);
+}
+
 (async () => {
   const browser = await chromium.launch();
   let bad = 0;
@@ -127,7 +206,10 @@ async function listTests(page, width, view, say, shots) {
           const v = await page.evaluate(async () => (await axe.run(document, { resultTypes: ['violations'] })).violations.map(x => `${x.id}(${x.nodes.length}): ${x.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' ; ')}`));
           say(v.length === 0, `axe 접근성 검사 ${v.length ? v.join('\n         ') : '걸린 것 없음'}`);
         }
+        // 상세의 붙어 따라오는 단추는 긴 그림 한가운데에 찍히므로 긴 그림에서는 감춘다(따로 찍은 그림이 있음)
+        const hideBar = name === '상세' ? await page.addStyleTag({ content: '.buybar{display:none !important}' }) : null;
         if (font === 'a') await page.screenshot({ path: path.join(shots, `${name}_${width}_${view === 'full' ? '다채운모습' : '지금있는것만'}.jpg`), fullPage: true, type: 'jpeg', quality: 78 });
+        if (hideBar) await hideBar.evaluate(el => el.remove());
         if (name === '홈' && view === 'full' && font !== 'a') await page.screenshot({ path: path.join(shots, `${name}_${width}_글꼴${font.toUpperCase()}_위쪽.jpg`), clip: { x: 0, y: 0, width, height: width < 800 ? 1500 : 1000 }, type: 'jpeg', quality: 80 });
         if (width === 390 && view === 'full' && font === 'a') {
           await page.click('.menu-btn');
@@ -136,6 +218,7 @@ async function listTests(page, width, view, say, shots) {
           if (name === '홈') await page.screenshot({ path: path.join(shots, `${name}_390_메뉴펼침.jpg`), clip: { x: 0, y: 0, width: 390, height: 1100 }, type: 'jpeg', quality: 80 });
         }
         if (name === '목록' && font === 'a') await listTests(page, width, view, say, shots);
+        if (name === '상세' && font === 'a') await detailTests(page, width, view, say, shots);
         await page.close();
       }
     }
