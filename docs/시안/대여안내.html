@@ -6,30 +6,25 @@
 <meta name="robots" content="noindex, nofollow">
 <title>대여 안내 시안 | 마미키즈 포멀</title>
 <style>
-/* 글꼴: 이 시안에 쓴 글자만 담은 작은 파일(docs/시안/도구/make-fonts.py 로 만듦) */
+/* 글꼴: 이 시안에 쓴 글자만 담은 작은 파일(docs/시안/도구/make-fonts.py 로 만듦). 한글은 제목도 본문도 Pretendard, 로고의 영문만 세리프(2026-12-14 가족 의견) */
 @font-face{font-family:"본문";src:url("fonts/body-400.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"본문";src:url("fonts/body-600.woff2") format("woff2");font-weight:600;font-display:swap}
-@font-face{font-family:"제목A";src:url("fonts/a-500.woff2") format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"제목A";src:url("fonts/a-700.woff2") format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"제목B";src:url("fonts/b-400.woff2") format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"제목B";src:url("fonts/b-800.woff2") format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"제목C";src:url("fonts/c-400.woff2") format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"제목C";src:url("fonts/c-700.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"본문";src:url("fonts/body-700.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"로고";src:url("fonts/a-700.woff2") format("woff2");font-weight:700;font-display:swap}
 
 :root{
-  --cream:#FBF1E3;      /* 기본 바탕 */
-  --paper:#FFFBF4;      /* 카드와 칸 바탕 */
+  --cream:#FFFFFF;      /* 기본 바탕. 2026-12-14 가족 의견으로 크림에서 흰색으로 (이름만 옛것) */
+  --paper:#F7F6F4;      /* 카드와 칸 바탕 (아주 옅은 회색) */
   --brown:#3B2416;      /* 글자, 단추 */
   --brown-soft:#6A5142; /* 덜 중요한 글자 (크림 위 대비 6.6) */
   --line:#8A6F5C;       /* 단추와 칸의 테두리 (크림 위 대비 3 넘음) */
-  --hair:#E8D9C3;       /* 칸을 가르는 옅은 줄 (꾸밈) */
+  --hair:#E6E2DD;       /* 칸을 가르는 옅은 줄 (꾸밈) */
   --gold:#D9A21B;       /* 꾸밈 줄에만. 글자에 쓰지 않음 */
-  --serif:"제목A","Noto Serif KR",serif;
+  --serif:var(--sans);  /* 제목. 이름만 옛것이고 본문과 같은 글꼴 */
+  --logo:"로고","Noto Serif KR",serif;
   --sans:"본문","Pretendard","Noto Sans KR",system-ui,sans-serif;
   --wrap:1160px;
 }
-body[data-font="b"]{--serif:"제목B","Nanum Myeongjo",serif}
-body[data-font="c"]{--serif:"제목C","Gowun Batang",serif}
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -49,7 +44,7 @@ body[data-view="now"] .only-full{display:none !important}
 body[data-view="full"] .only-now{display:none !important}
 
 /* 시안 안내 띠 (사이트에는 없는 것) */
-.mock{background:#fff;border-bottom:2px dashed var(--line);font-size:14px;line-height:1.5}
+.mock{background:#F0F0F0;border-bottom:2px dashed var(--line);font-size:14px;line-height:1.5}
 .mock .wrap{padding-top:12px;padding-bottom:12px;display:grid;gap:10px}
 .mock strong{font-weight:600}
 .mock fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -61,7 +56,7 @@ body[data-view="full"] .only-now{display:none !important}
 .head{background:var(--cream);border-bottom:1px solid var(--hair)}
 .head-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:12px}
 .logo{display:inline-flex;flex-direction:column;align-items:center;text-decoration:none;line-height:1;padding:4px 0}
-.logo b{font-family:var(--serif);font-weight:700;font-size:26px;letter-spacing:-.01em}
+.logo b{font-family:var(--logo);font-weight:700;font-size:26px;letter-spacing:-.01em}
 .logo span{display:flex;align-items:center;gap:8px;width:100%;margin-top:6px;font-size:11px;font-weight:600;letter-spacing:.42em;text-indent:.42em;justify-content:center}
 .logo span::before,.logo span::after{content:"";flex:1;height:1px;background:var(--gold)}
 .menu-btn{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--line);border-radius:4px;font-weight:600;cursor:pointer}
@@ -156,7 +151,7 @@ body[data-view="full"]{padding-bottom:58px}
   body{font-size:17px}
   body[data-view="full"]{padding-bottom:0}
   .bar,.menu-btn,.quick,.panel{display:none !important}
-  .mock .wrap{grid-template-columns:1fr auto auto;align-items:center;gap:24px}
+  .mock .wrap{grid-template-columns:1fr auto;align-items:center;gap:24px}
   .head-top{padding-top:20px;padding-bottom:16px}
   .logo b{font-size:32px}
   .util{display:flex;align-items:center;gap:8px}
@@ -263,17 +258,11 @@ body[data-view="full"]{padding-bottom:58px}
 }
 </style>
 </head>
-<body data-view="full" data-font="a">
+<body data-view="full">
 
 <aside class="mock" aria-label="시안 안내">
   <div class="wrap">
     <p><strong>대여 안내 시안 (2026-12-14, 사이트에 이 띠는 없어요)</strong> 점선 칸은 값이 정해지면 채워지는 자리예요. 대여 규정은 아직 하나도 정해지지 않았어요.</p>
-    <fieldset id="pick-font">
-      <legend>제목 글꼴</legend>
-      <button type="button" data-v="a" aria-pressed="true">A 노토 세리프</button>
-      <button type="button" data-v="b" aria-pressed="false">B 나눔명조</button>
-      <button type="button" data-v="c" aria-pressed="false">C 고운바탕</button>
-    </fieldset>
     <fieldset id="pick-view">
       <legend>보기</legend>
       <button type="button" data-v="full" aria-pressed="true">다 채워진 모습</button>
@@ -531,7 +520,7 @@ body[data-view="full"]{padding-bottom:58px}
       box.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
     });
   }
-  group('pick-font','data-font'); group('pick-view','data-view');
+  group('pick-view','data-view');
   var mb=document.querySelector('.menu-btn'), panel=document.getElementById('panel');
   mb.addEventListener('click',function(){
     var open=mb.getAttribute('aria-expanded')==='true';

@@ -205,10 +205,10 @@ async function guideTests(page, width, view, say, name) {
 
   for (const width of [390, 1440]) {
     for (const view of ['full', 'now']) {
-      for (const font of ['a', 'b', 'c']) {
+      for (const font of ['a']) { // 제목 글꼴 후보 셋은 2026-12-14 에 없앰(한글은 모두 본문 글꼴)
         const page = await browser.newPage({ viewport: { width, height: width < 800 ? 844 : 900 }, deviceScaleFactor: font === 'a' ? 2 : 1 });
         await page.goto(url);
-        await page.evaluate(([v, f]) => { document.body.dataset.view = v; document.body.dataset.font = f; }, [view, font]);
+        await page.evaluate(([v, f]) => { document.body.dataset.view = v; }, [view, font]);
         await page.evaluate(() => document.fonts.ready);
         await page.evaluate(async () => { for (const i of document.images) { i.loading = 'eager'; if (!i.complete) await new Promise(r => { i.onload = i.onerror = r; }); } });
         console.log(`\n[${name}] 폭 ${width}, 보기 ${view}, 글꼴 ${font}`);
@@ -223,7 +223,7 @@ async function guideTests(page, width, view, say, name) {
           out.over = [...document.querySelectorAll('h1,h2,h3,p,a,span,li,button')].filter(vis).filter(el => !el.classList.contains('vh')).filter(el => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline').map(el => el.textContent.trim().slice(0, 20));
           out.out = [...document.querySelectorAll('body *')].filter(vis).filter(el => { const b = el.getBoundingClientRect(); return b.right > document.documentElement.clientWidth + 1 || b.left < -1; }).filter(el => !el.classList.contains('skip')).map(el => el.tagName + '.' + el.className).slice(0, 5);
           const fam = getComputedStyle(document.querySelector('h1')).fontFamily.split(',')[0].replace(/"/g, '');
-          out.font = fam + ' ' + document.fonts.check('700 20px "' + fam + '"') + ' / 본문 ' + document.fonts.check('400 16px "본문"');
+          out.font = fam + ' ' + document.fonts.check('700 20px "' + fam + '"') + ' / 로고 ' + getComputedStyle(document.querySelector('.logo b')).fontFamily.split(',')[0] + ' ' + document.fonts.check('700 20px "로고"');
           out.fontsLoaded = [...document.fonts].filter(f => f.status === 'loaded').length;
           return out;
         });
@@ -244,7 +244,6 @@ async function guideTests(page, width, view, say, name) {
         const hideBar = name === '상세' ? await page.addStyleTag({ content: '.buybar{display:none !important}' }) : null;
         if (font === 'a') await page.screenshot({ path: path.join(shots, `${name}_${width}_${view === 'full' ? '다채운모습' : '지금있는것만'}.jpg`), fullPage: true, type: 'jpeg', quality: 78 });
         if (hideBar) await hideBar.evaluate(el => el.remove());
-        if (name === '홈' && view === 'full' && font !== 'a') await page.screenshot({ path: path.join(shots, `${name}_${width}_글꼴${font.toUpperCase()}_위쪽.jpg`), clip: { x: 0, y: 0, width, height: width < 800 ? 1500 : 1000 }, type: 'jpeg', quality: 80 });
         if (width === 390 && view === 'full' && font === 'a') {
           await page.click('.menu-btn');
           const open = await page.evaluate(() => !document.getElementById('panel').hidden && document.querySelector('.menu-btn').getAttribute('aria-expanded') === 'true');

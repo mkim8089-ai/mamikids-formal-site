@@ -7,9 +7,8 @@ docs/시안/*.html 에 나오는 글자만 골라 작은 woff2 로 줄인다(한
 쓰는 법:  python3 docs/시안/도구/make-fonts.py <원본 글꼴을 받아 둔 폴더>
 필요한 것:  pip install fonttools brotli
 원본(모두 SIL Open Font License 1.1):
-  NotoSerifKR[wght].ttf, NanumMyeongjo-Regular.ttf, NanumMyeongjo-ExtraBold.ttf,
-  GowunBatang-Regular.ttf, GowunBatang-Bold.ttf  ← github.com/google/fonts 의 ofl/ 아래
-  Pretendard-Regular.otf, Pretendard-SemiBold.otf ← github.com/orioncactus/pretendard
+  NotoSerifKR[wght].ttf ← github.com/google/fonts 의 ofl/notoserifkr
+  Pretendard-Regular.otf, Pretendard-SemiBold.otf, Pretendard-Bold.otf ← github.com/orioncactus/pretendard
 """
 import glob, os, sys
 from fontTools import subset
@@ -50,10 +49,7 @@ def variable(file, weight, name):
 
 static("Pretendard-Regular.otf", "body-400.woff2")
 static("Pretendard-SemiBold.otf", "body-600.woff2")
-variable("NotoSerifKR[wght].ttf", 500, "a-500.woff2")
+static("Pretendard-Bold.otf", "body-700.woff2")
+# 로고의 영문(mamikids)만 세리프로 쓴다. 한글 제목은 2026-12-14 가족 의견으로 본문과 같은 글꼴
 variable("NotoSerifKR[wght].ttf", 700, "a-700.woff2")
-static("NanumMyeongjo-Regular.ttf", "b-400.woff2")
-static("NanumMyeongjo-ExtraBold.ttf", "b-800.woff2")
-static("GowunBatang-Regular.ttf", "c-400.woff2")
-static("GowunBatang-Bold.ttf", "c-700.woff2")
 print("글자 수:", len(text))
