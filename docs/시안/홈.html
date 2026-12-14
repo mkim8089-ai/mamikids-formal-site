@@ -11,6 +11,8 @@
 @font-face{font-family:"본문";src:url("fonts/body-600.woff2") format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"본문";src:url("fonts/body-700.woff2") format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"로고";src:url("fonts/a-700.woff2") format("woff2");font-weight:700;font-display:swap}
+/* 로고 견주기(C4c)에서만 쓰는 간판 같은 고딕. 영문만 담음 */
+@font-face{font-family:"로고나";src:url("fonts/b-700.woff2") format("woff2");font-weight:700;font-display:swap}
 
 :root{
   --cream:#FFFFFF;      /* 기본 바탕. 2026-12-14 가족 의견으로 크림에서 흰색으로 (이름만 옛것) */
@@ -59,6 +61,9 @@ body[data-view="full"] .only-now{display:none !important}
 .logo b{font-family:var(--logo);font-weight:700;font-size:26px;letter-spacing:-.01em}
 .logo span{display:flex;align-items:center;gap:8px;width:100%;margin-top:6px;font-size:11px;font-weight:600;letter-spacing:.42em;text-indent:.42em;justify-content:center}
 .logo span::before,.logo span::after{content:"";flex:1;height:1px;background:var(--gold)}
+/* 로고 나: 진짜 간판처럼 mamikids 는 굵은 고딕, FORMAL 은 세리프 (가는 지금 그대로) */
+body[data-logo="b"] .logo b{font-family:"로고나","Montserrat",var(--sans);font-size:25px;letter-spacing:0}
+body[data-logo="b"] .logo span{font-family:var(--logo);font-weight:700;margin-top:7px;letter-spacing:.32em;text-indent:.32em}
 .menu-btn{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--line);border-radius:4px;font-weight:600;cursor:pointer}
 .menu-btn i{display:block;width:16px;height:2px;background:var(--brown);box-shadow:0 5px 0 var(--brown),0 -5px 0 var(--brown)}
 .util{display:none}
@@ -134,6 +139,7 @@ body[data-view="now"] .quick{grid-template-columns:repeat(2,1fr)}
 .foot{background:var(--brown);color:var(--cream);border-top:3px solid var(--gold);padding:36px 0 40px;font-size:14px}
 .foot a{color:var(--cream)}
 .foot .logo b{font-size:22px}
+body[data-logo="b"] .foot .logo b{font-size:21px}
 .foot-menu{display:flex;flex-wrap:wrap;gap:0 6px;margin-left:-8px;margin:18px 0 14px;padding-bottom:14px;border-bottom:1px solid #6A5142}
 .foot-menu a{padding:0 8px;min-width:44px;justify-content:center}
 .foot-menu a,.foot-legal a,.foot-info a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:600}
@@ -154,6 +160,7 @@ body[data-view="full"]{padding-bottom:58px}
   .mock .wrap{grid-template-columns:1fr auto;align-items:center;gap:24px}
   .head-top{padding-top:20px;padding-bottom:16px}
   .logo b{font-size:32px}
+  body[data-logo="b"] .logo b{font-size:30px}
   .util{display:flex;align-items:center;gap:8px}
   .util a{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;text-decoration:none;font-weight:600;font-size:15px}
   .util a.btn{min-height:44px;font-size:15px;padding:0 18px}
@@ -188,7 +195,7 @@ body[data-view="full"]{padding-bottom:58px}
 }
 </style>
 </head>
-<body data-view="full">
+<body data-view="full" data-logo="a">
 
 <aside class="mock" aria-label="시안 안내">
   <div class="wrap">
@@ -197,6 +204,11 @@ body[data-view="full"]{padding-bottom:58px}
       <legend>보기</legend>
       <button type="button" data-v="full" aria-pressed="true">다 채워진 모습</button>
       <button type="button" data-v="now" aria-pressed="false">지금 있는 것만</button>
+    </fieldset>
+    <fieldset id="pick-logo">
+      <legend>로고 글자</legend>
+      <button type="button" data-v="a" aria-pressed="true">가: 세리프</button>
+      <button type="button" data-v="b" aria-pressed="false">나: 간판 같은 고딕</button>
     </fieldset>
   </div>
 </aside>
@@ -406,6 +418,7 @@ body[data-view="full"]{padding-bottom:58px}
     });
   }
   group('pick-view','data-view');
+  group('pick-logo','data-logo');
   var mb=document.querySelector('.menu-btn'), panel=document.getElementById('panel');
   mb.addEventListener('click',function(){
     var open=mb.getAttribute('aria-expanded')==='true';

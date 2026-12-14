@@ -250,6 +250,34 @@ async function guideTests(page, width, view, say, name) {
           say(open, '메뉴 단추를 누르면 펼쳐짐');
           if (name === '홈') await page.screenshot({ path: path.join(shots, `${name}_390_메뉴펼침.jpg`), clip: { x: 0, y: 0, width: 390, height: 1100 }, type: 'jpeg', quality: 80 });
         }
+        // 홈 시안만: 로고 글자를 '나'(간판 같은 고딕)로 바꿔도 글꼴이 걸리고 머리가 흐트러지지 않는지 (C4c)
+        if (name === '홈') {
+          if (await page.evaluate(() => document.querySelector('.menu-btn').getAttribute('aria-expanded') === 'true')) await page.click('.menu-btn');
+          const headH = () => page.evaluate(() => Math.round(document.querySelector('.head').getBoundingClientRect().height));
+          const before = await headH();
+          await page.click('#pick-logo button[data-v="b"]');
+          await page.evaluate(() => document.fonts.ready);
+          const g = await page.evaluate(() => {
+            const vis = el => { const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
+            const logos = [...document.querySelectorAll('.logo')].filter(vis);
+            return {
+              fam: logos.map(l => getComputedStyle(l.querySelector('b')).fontFamily.split(',')[0].replace(/"/g, '')),
+              ok: document.fonts.check('700 20px "로고나"', 'mamikids'),
+              loaded: [...document.fonts].some(f => f.family.replace(/"/g, '') === '로고나' && f.status === 'loaded'),
+              scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+              small: logos.filter(l => { const b = l.getBoundingClientRect(); return b.height < 44 || b.width < 44; }).length,
+              pressed: document.querySelector('#pick-logo button[data-v="b"]').getAttribute('aria-pressed'),
+            };
+          });
+          const after = await headH();
+          say(g.pressed === 'true' && g.fam.length === 2 && g.fam.every(f => f === '로고나') && g.ok && g.loaded, `로고 '나'로 바꾸면 머리와 맨 아래 로고에 간판 같은 고딕이 걸림 (${g.fam.join(', ')})`);
+          say(g.scroll <= 0 && g.small === 0 && Math.abs(after - before) <= 2, `로고 '나'에서도 가로 스크롤이 없고 머리 높이가 그대로 (${before} → ${after})`);
+          if (axePath) {
+            const v = await page.evaluate(async () => (await axe.run(document, { resultTypes: ['violations'] })).violations.map(x => `${x.id}(${x.nodes.length})`));
+            say(v.length === 0, `로고 '나'에서 axe 접근성 검사 ${v.length ? v.join(', ') : '걸린 것 없음'}`);
+          }
+          await page.click('#pick-logo button[data-v="a"]');
+        }
         if (name === '목록' && font === 'a') await listTests(page, width, view, say, shots);
         if (name === '상세' && font === 'a') await detailTests(page, width, view, say, shots);
         if ((name === '대여안내' || name === '매장') && font === 'a') await guideTests(page, width, view, say, name);
