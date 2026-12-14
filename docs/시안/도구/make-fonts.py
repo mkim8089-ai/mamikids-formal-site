@@ -9,6 +9,7 @@ docs/시안/*.html 에 나오는 글자만 골라 작은 woff2 로 줄인다(한
 원본(모두 SIL Open Font License 1.1):
   NotoSerifKR[wght].ttf ← github.com/google/fonts 의 ofl/notoserifkr
   Pretendard-Regular.otf, Pretendard-SemiBold.otf, Pretendard-Bold.otf ← github.com/orioncactus/pretendard
+  Montserrat[wght].ttf ← github.com/google/fonts 의 ofl/montserrat (로고 견주기의 '나'에만 씀. 없으면 건너뜀)
 """
 import glob, os, sys
 from fontTools import subset
@@ -53,3 +54,6 @@ static("Pretendard-Bold.otf", "body-700.woff2")
 # 로고의 영문(mamikids)만 세리프로 쓴다. 한글 제목은 2026-12-14 가족 의견으로 본문과 같은 글꼴
 variable("NotoSerifKR[wght].ttf", 700, "a-700.woff2")
 print("글자 수:", len(text))
+# 로고 견주기(C4c)의 '나': 진짜 간판의 mamikids 와 가까운 굵은 고딕. 영문만 있는 글꼴이라 영문만 담긴다
+if os.path.exists(os.path.join(src, "Montserrat[wght].ttf")):
+    variable("Montserrat[wght].ttf", 700, "b-700.woff2")
