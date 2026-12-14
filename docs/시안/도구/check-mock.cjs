@@ -1,5 +1,5 @@
 // 시안을 390 과 1440 폭에서 열어 보고 화면을 찍는다.
-// 쓰는 법: node docs/시안/도구/check-mock.cjs 홈 [axe.min.js 의 자리]   (홈 자리에 목록, 상세 같은 시안 이름)
+// 쓰는 법: node docs/시안/도구/check-mock.cjs 홈 [axe.min.js 의 자리]   (홈 자리에 목록, 상세, 대여안내, 매장 같은 시안 이름)
 // 보는 것: 가로 스크롤, 깨진 사진, 44px 보다 작은 단추와 링크, 가운뎃점, 칸 밖으로 넘친 글자,
 //          글꼴이 실제로 걸렸는지, (axe 가 있으면) 글자 대비와 접근성.
 const { chromium } = require('playwright');
@@ -164,6 +164,40 @@ async function detailTests(page, width, view, say, shots) {
   say(sc <= 0, `눌러 본 뒤에도 가로 스크롤 없음 (${sc})`);
 }
 
+// 안내 시안(대여안내, 매장)만: 화면 안의 바로 가기가 닿는지, 지금 있는 것만에 점선 칸이 없는지, 메뉴 표시.
+async function guideTests(page, width, view, say, name) {
+  const r = await page.evaluate(() => {
+    const vis = el => { const s = getComputedStyle(el); const b = el.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && b.width > 0 && b.height > 0; };
+    const inpage = [...document.querySelectorAll('a[href^="#"]')].filter(a => a.getAttribute('href').length > 1 && vis(a));
+    return {
+      links: inpage.length,
+      dead: inpage.filter(a => { const t = document.getElementById(a.getAttribute('href').slice(1)); return !t || !vis(t); }).map(a => a.getAttribute('href')),
+      slots: [...document.querySelectorAll('.slot,.hold')].filter(vis).length,
+      cur: [...document.querySelectorAll('[aria-current="page"]')].filter(vis).map(a => a.textContent.replace(/\s+/g, ' ').trim()),
+      h1: [...document.querySelectorAll('h1')].filter(vis).length,
+      secs: [...document.querySelectorAll('main h2')].filter(vis).map(h => h.textContent.trim()),
+    };
+  });
+  say(r.h1 === 1, `큰 제목이 하나 (${r.h1})`);
+  say(r.dead.length === 0, `화면 안의 바로 가기 ${r.links}개가 모두 보이는 칸에 닿음 ${r.dead.join(', ')}`);
+  if (view === 'now') say(r.slots === 0, `지금 있는 것만: 점선 칸이 하나도 없음 (${r.slots})`);
+  else say(r.slots > 0, `다 채워진 모습: 점선 칸 ${r.slots}개`);
+  const want = name === '대여안내' ? '대여 안내' : '매장';
+  // 휴대폰의 '지금 있는 것만'은 아래 띠가 없고 메뉴가 접혀 있어 표시가 보이는 곳이 없다
+  if (name === '대여안내' && view === 'now' && width < 800) say(r.cur.length === 0, '접힌 메뉴 밖에는 지금 화면 표시가 없음');
+  else if (name === '대여안내' || view === 'full') say(r.cur.length > 0 && r.cur.every(t => t.startsWith(want)), `메뉴에 지금 화면이 표시됨 (${r.cur.join(', ')})`);
+  else say(r.cur.length === 0 && await page.evaluate(() => ![...document.querySelectorAll('a')].some(a => { const b = a.getBoundingClientRect(); return b.width > 0 && a.textContent.includes('피팅 예약'); })), "지금 있는 것만: 머리, 메뉴, 맨 아래 어디에도 '매장 피팅 예약'이 없음");
+  console.log('       보이는 칸: ' + r.secs.join(' / '));
+  if (name === '대여안내' && view === 'full') {
+    await page.click('.toc a[href="#cancel"]'); await page.waitForTimeout(150);
+    const top = await page.evaluate(() => Math.round(document.getElementById('cancel').getBoundingClientRect().top));
+    say(top >= 0 && top < 80, `'취소와 환불' 바로 가기를 누르면 그 칸이 화면 위에 옴 (위에서 ${top}px)`);
+    const t = await page.evaluate(() => { const tb = document.querySelector('.tbl'); return { rows: tb.tBodies[0].rows.length, w: Math.round(tb.getBoundingClientRect().width), vw: document.documentElement.clientWidth }; });
+    say(t.rows === 4 && t.w <= t.vw, `취소 표가 글자 표 네 줄이고 화면 안에 들어옴 (폭 ${t.w} / ${t.vw})`);
+    if (width === 390) { await page.screenshot({ path: path.join(shots, '대여안내_390_취소표.jpg'), type: 'jpeg', quality: 80 }); }
+  }
+}
+
 (async () => {
   const browser = await chromium.launch();
   let bad = 0;
@@ -219,6 +253,7 @@ async function detailTests(page, width, view, say, shots) {
         }
         if (name === '목록' && font === 'a') await listTests(page, width, view, say, shots);
         if (name === '상세' && font === 'a') await detailTests(page, width, view, say, shots);
+        if ((name === '대여안내' || name === '매장') && font === 'a') await guideTests(page, width, view, say, name);
         await page.close();
       }
     }
