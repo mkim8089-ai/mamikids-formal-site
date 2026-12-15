@@ -18,11 +18,12 @@ const SHOTS = process.argv.includes("--shots");
 //               본보기는 칸이 다 선 대여 안내(표 둘), 돌려줄 때, 질문이 거의 다 선 자주 묻는 질문, 매장 피팅 예약.
 // 본보기: 행사 페이지, 걸러 보기 묶음이 많은 목록, 옷이 한 벌뿐인 목록, 값이 다 찬 상세, 대여만 하는 옷, 준비 중인 옷
 const BUILDS = [
-  { name: "진짜", dir: "_site", sample: false, pages: ["/", "/404.html", "/dress/", "/suit/", "/p/d01/", "/p/s02/", "/rental/", "/rental/after/", "/rental/received/", "/faq/"], none: ["/store/", "/rental/return/", "/size/", "/about/"] },
-  { name: "본보기", dir: "_site_sample", sample: true, pages: ["/", "/404.html", "/dol/", "/dress/", "/shoes/", "/p/d08/", "/p/d02/", "/p/d11/", "/rental/", "/rental/return/", "/faq/", "/store/"], none: [] },
+  { name: "진짜", dir: "_site", sample: false, pages: ["/", "/404.html", "/dress/", "/suit/", "/p/d01/", "/p/s02/", "/rental/", "/rental/after/", "/rental/received/", "/faq/"], none: ["/store/", "/rental/return/", "/size/", "/about/", "/terms/", "/rental-terms/", "/privacy/"] },
+  { name: "본보기", dir: "_site_sample", sample: true, pages: ["/", "/404.html", "/dol/", "/dress/", "/shoes/", "/p/d08/", "/p/d02/", "/p/d11/", "/rental/", "/rental/return/", "/faq/", "/store/", "/terms/", "/rental-terms/", "/privacy/"], none: [] },
 ];
 const GUIDE = /^\/(rental|faq|store)\//;
-const shotName = (url) => (GUIDE.test(url) ? "안내_" + url.replace(/^\/|\/$/g, "").replace(/\//g, "_") : url === "/" ? "홈" : url.startsWith("/p/") ? "상세_" + url.split("/")[2] : url === "/404.html" ? "404html" : "목록_" + url.replace(/\//g, ""));
+const LEGAL = /^\/(terms|rental-terms|privacy)\//;
+const shotName = (url) => (LEGAL.test(url) ? "약관_" + url.replace(/\//g, "") : GUIDE.test(url) ? "안내_" + url.replace(/^\/|\/$/g, "").replace(/\//g, "_") : url === "/" ? "홈" : url.startsWith("/p/") ? "상세_" + url.split("/")[2] : url === "/404.html" ? "404html" : "목록_" + url.replace(/\//g, ""));
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".ico": "image/x-icon", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8" };
 
 if (!existsSync("_site")) { console.error("_site 폴더가 없어요. 먼저 npm run build 를 실행하세요."); process.exit(1); }

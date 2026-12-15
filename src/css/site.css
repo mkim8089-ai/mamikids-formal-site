@@ -377,3 +377,23 @@ body.has-bar{padding-bottom:var(--bar-h)}
   .page-h{font-size:34px}
   .foot{padding:56px 0}
 }
+
+/* 약관 셋(이용약관, 대여 약관, 개인정보처리방침). 틀은 src/legal.njk. 굵은 글씨는 중요한 내용 */
+.lsec{padding:22px 0;border-top:1px solid var(--hair);scroll-margin-top:12px}
+.lsec:first-child{border-top:0}
+.lsec>h2{font-weight:700;font-size:18px;line-height:1.45;margin-bottom:10px}
+.lsec p+p,.lsec li+li,.lsec p+ol,.lsec p+ul,.lsec ol+p,.lsec ul+p{margin-top:6px}
+.lsec strong{font-weight:700}
+.lsec ol.num{list-style:decimal;padding-left:1.5em}
+.lsec ul.dots{list-style:disc;padding-left:1.3em}
+.lsec ul.sub{margin-top:6px}
+.lsec li>ul.sub{padding-left:.2em}
+.lsec .tbl,.lsec .when{margin:12px 0 6px}
+.lsec .tbl.key tbody th,.lsec .tbl.key td{font-weight:700}
+.legal-end{color:var(--brown-soft)}
+.foot-legal a{font-weight:400}
+.foot-legal a.strong{font-weight:700}
+@media (min-width:960px){
+  .lsec{padding:26px 0}
+  .lsec>h2{font-size:20px}
+}

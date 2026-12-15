@@ -1,0 +1,76 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: v.legal.pages
+  size: 1
+  alias: doc
+  addAllPagesToCollections: true
+permalink: "{{ doc.url }}"
+eleventyComputed:
+  seoKey: "{{ doc.key }}"
+---
+{#- 약관 셋(이용약관, 대여 약관, 개인정보처리방침)을 한 틀로 그린다. 글은 src/_data/legal/ 의 파일 셋(바탕은 docs/설계/약관초안.md).
+    값이 하나라도 비어 있거나 시행일, 대표가 읽은 날이 없는 약관은 페이지가 생기지 않는다(src/_lib/legal.js).
+    굵은 글씨는 약관법이 또렷이 보여 주라고 한 중요한 내용이다. #}
+{%- macro tbl(t) %}
+<table class="tbl{{ ' key' if t.key }}">
+  <caption>{{ t.caption }}</caption>
+  <thead><tr>{% for c in t.cols %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+  <tbody>
+    {%- for r in t.rows %}
+    <tr><th scope="row">{{ r[0] | safe }}</th><td>{{ r[1] | safe }}</td></tr>
+    {%- endfor %}
+  </tbody>
+</table>
+{%- endmacro %}
+{%- macro items(b) %}
+{%- for i in b.items %}
+<li>{% if i.html %}<p>{{ i.html | safe }}</p>{% endif %}
+  {%- if i.sub %}
+  <ul class="sub">{% for x in i.sub %}<li>{{ x | safe }}</li>{% endfor %}</ul>
+  {%- endif %}
+  {%- if i.boxes %}
+  <div class="when">
+    {%- for bx in i.boxes %}
+    <div><h3>{{ bx.title }}</h3><dl class="kv">{% for r in bx.rows %}<dt>{{ r.k }}</dt><dd>{{ r.v }}</dd>{% endfor %}</dl></div>
+    {%- endfor %}
+  </div>
+  {%- endif %}
+  {%- if i.table %}{{ tbl(i.table) }}{% endif %}</li>
+{%- endfor %}
+{%- endmacro %}
+<div class="page-top"><div class="wrap">
+  <h1>{{ doc.title }}</h1>
+  <p>{{ doc.effectiveLine }}</p>
+</div></div>
+
+<div class="wrap guide one legal">
+  {%- if doc.lead.length %}
+  <div class="lsec">{% for l in doc.lead %}<p>{{ l | safe }}</p>{% endfor %}</div>
+  {%- endif %}
+  {%- for s in doc.sections %}
+  <section class="lsec" id="{{ s.id }}" aria-labelledby="h-{{ s.id }}">
+    <h2 id="h-{{ s.id }}">{{ s.title }}</h2>
+    {%- for b in s.blocks %}
+    {%- if b.type == "p" %}
+    <p>{{ b.html | safe }}</p>
+    {%- elif b.type == "ol" %}
+    <ol class="num">{{ items(b) }}</ol>
+    {%- elif b.type == "ul" %}
+    <ul class="{{ 'dots' if b.dots else 'sub' }}">{{ items(b) }}</ul>
+    {%- elif b.type == "table" %}
+    {{ tbl(b.table) }}
+    {%- elif b.type == "cards" %}
+    <div class="when">
+      {%- for c in b.items %}
+      <div><h3>{{ c.title }}</h3><dl class="kv">{% for l in b.labels %}<dt>{{ l }}</dt><dd>{{ c.cells[loop.index0] | safe }}</dd>{% endfor %}</dl></div>
+      {%- endfor %}
+    </div>
+    {%- endif %}
+    {%- endfor %}
+  </section>
+  {%- endfor %}
+  {%- if doc.closing %}
+  <p class="lsec legal-end">{{ doc.closing | safe }}</p>
+  {%- endif %}
+</div>
