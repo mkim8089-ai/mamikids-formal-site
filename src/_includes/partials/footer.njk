@@ -9,7 +9,7 @@
     <nav aria-label="{{ ui.navFooter }}">
       <ul class="foot-menu">
         {%- for i in v.nav.footer %}
-        <li>{{ item(i, page.url) }}</li>
+        <li>{{ item(i, page.url, "", here) }}</li>
         {%- endfor %}
       </ul>
     </nav>
@@ -37,7 +37,7 @@
     {%- if v.nav.legal.length %}
     <ul class="foot-legal">
       {%- for i in v.nav.legal %}
-      <li>{{ item(i, page.url) }}</li>
+      <li>{{ item(i, page.url, "", here) }}</li>
       {%- endfor %}
     </ul>
     {%- endif %}

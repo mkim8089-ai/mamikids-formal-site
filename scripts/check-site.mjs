@@ -26,8 +26,9 @@ const htmlFiles = files.filter((f) => f.endsWith(".html"));
 const pages = new Map(htmlFiles.map((f) => [f, readFileSync(f, "utf8")]));
 const len = (s) => [...s].length;
 
+// '국내 제작' 딱지(<span class="made">)는 직접 제작이고 제조국이 대한민국인 옷의 상세에만 틀이 저절로 붙인다. 그 자리만 빼고 본다.
 const strip = (html) =>
-  html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ");
+  html.replace(/<span class="made">[^<]*<\/span>/g, " ").replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ");
 
 function resolve(urlPath) {
   const clean = decodeURIComponent(urlPath);
@@ -39,17 +40,20 @@ function resolve(urlPath) {
 const RULES = [
   [/[·・‧ㆍ•･∙]/, "가운뎃점"],
   [/\[[^\]\n<>]{1,60}\]|\{[^}\n<>]{1,60}\}/, "채우지 않은 자리"],
-  [/lorem ipsum|TODO|FIXME|확인 필요|자리표시자|준비 중/i, "남은 임시 글"],
+  [/lorem ipsum|TODO|FIXME|확인 필요|자리표시자|준비 중(?!인 옷이에요)/i, "남은 임시 글"],
   [/undefined|\[object Object\]|NaN|\bnull\b/, "빈 값이 그대로 찍힘"],
   // 회사가 다르다. 휴먼3D(마미키즈, 스쿨코러스)의 이름, 연락처, 번호, 주소가 섞이면 안 된다. 가족이 넣기로 한 자리가 생기면 그 자리만 허용한다(정할 것 18, 36).
   [/휴먼 ?3D|휴먼쓰리디|스쿨코러스|schoolchorus|1600-?2852|6442-?1386|a0a0qq|mjpartner|366-?12-?00674|2020-경기하남-0730|(?<![a-z])mamikids\.com/i, "휴먼3D(마미키즈, 스쿨코러스)의 정보"],
-  // '국내 제작' 딱지는 직접 만든 옷의 데이터 조건으로만 붙인다(D2). 지금은 어디에도 없어야 한다.
+  // '국내 제작' 딱지는 직접 만든 옷의 데이터 조건으로만 붙인다. 딱지 자리 밖에는 어디에도 없어야 한다.
   [/국내 ?(제작|생산)/, "'국내 제작', '국내 생산'"],
   [/(?<![0-9])1위|최저가|최대 규모|가장 많은|100 ?%|베스트|★|☆|후기 ?[0-9,]+ ?(개|건)|[0-9,]+ ?명이 /, "근거 없는 말이나 후기 숫자"],
   [/(?<![0-9,])0원|가격 ?문의|별도 ?문의/, "값이 없는 자리를 채운 말"],
   // '렌탈'은 D3 에서 대여 안내의 검색 설명에 한 번만 넣기로 했다(검색준비.md 2-1). 그때 그 자리만 허용하게 고친다.
   [/렌탈|렌트|고객님/, "쓰지 않기로 한 말(문구초안 1번)"],
 ];
+// 화면의 값과 데이터가 같은지 볼 때 쓴다(딱지가 붙은 옷이 정말 직접 제작이고 제조국이 대한민국인지)
+const { loadProducts } = await import("../src/_lib/catalog.js");
+const rawById = new Map(loadProducts(SAMPLE).products.map((p) => [p.id, p]));
 if (!SAMPLE) RULES.push([/본보기|example\.invalid|000-0000/, "검사용 본보기 값"]);
 
 // 사이트 밖으로 나가는 링크는 정해 둔 곳만: 코디업 카페24, 네이버 예약, 카카오톡 채널, 공정위 사업자정보 확인
@@ -64,6 +68,23 @@ for (const [file, html] of pages) {
   for (const [re, label] of RULES) {
     const m = text.match(re) || attrText.match(re);
     if (m) errors.push(`${name}: ${label} → "${m[0]}"`);
+  }
+  // 옷 상세: '국내 제작' 딱지, 값, 옷 꼬리표가 데이터와 맞는지
+  const pid = (name.match(/^\/p\/([a-z]\d+)\/index\.html$/) || [])[1];
+  if (/<span class="made">/.test(html)) {
+    const p = rawById.get(pid);
+    if (!p || p.source !== "made" || p.info.madeIn !== "대한민국") errors.push(`${name}: 직접 제작이 아닌 옷에 '국내 제작' 딱지가 붙음`);
+  }
+  if (pid) {
+    const p = rawById.get(pid);
+    if (!p) errors.push(`${name}: 데이터에 없는 옷의 상세`);
+    else {
+      const hasPrice = /class="pd-price"[\s\S]*?<p class="row">/.test(html);
+      if (hasPrice && !(p.rent.on && p.rent.price) && !(p.buy.on && p.buy.price)) errors.push(`${name}: 데이터에 값이 없는데 화면에 값이 있음`);
+      const productLd = /"@type":"Product"/.test(html);
+      if (productLd !== !!(p.buy.on && p.buy.price && p.status === "show")) errors.push(`${name}: 옷 꼬리표는 구매 값이 있는 옷에만 있어야 함`);
+      if (productLd && !html.includes(`"price":"${p.buy.price}"`)) errors.push(`${name}: 꼬리표의 값이 데이터와 다름`);
+    }
   }
   if (/&amp;(amp|lt|gt|quot|#39);/.test(html)) errors.push(`${name}: 특수 글자가 두 번 바뀌어 깨짐(&amp;amp; 등)`);
 

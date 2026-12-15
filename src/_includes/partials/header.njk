@@ -16,7 +16,7 @@
       <a href="{{ v.site.contact.kakaoUrl }}" target="_blank" rel="noopener">{{ ui.kakao }}</a>
       {%- endif %}
       {%- if v.nav.byKey.store %}
-      {{ item(v.nav.byKey.store, page.url, "btn") }}
+      {{ item(v.nav.byKey.store, page.url, "btn", here) }}
       {%- endif %}
     </div>
     {%- endif %}
@@ -29,7 +29,7 @@
       <h2>{{ ui.navClothes }}</h2>
       <ul>
         {%- for i in v.nav.clothes %}
-        <li>{{ item(i, page.url) }}</li>
+        <li>{{ item(i, page.url, "", here) }}</li>
         {%- endfor %}
       </ul>
       {%- endif %}
@@ -37,7 +37,7 @@
       <h2>{{ ui.navGuide }}</h2>
       <ul>
         {%- for i in v.nav.guide %}
-        <li>{{ item(i, page.url) }}</li>
+        <li>{{ item(i, page.url, "", here) }}</li>
         {%- endfor %}
       </ul>
       {%- endif %}
@@ -47,7 +47,7 @@
   <nav class="wrap quick-nav" aria-label="{{ ui.navClothes }}">
     <ul class="quick" data-count="{{ v.nav.clothes.length }}">
       {%- for i in v.nav.clothes %}
-      <li>{{ item(i, page.url) }}</li>
+      <li>{{ item(i, page.url, "", here) }}</li>
       {%- endfor %}
     </ul>
   </nav>
@@ -55,7 +55,7 @@
   <nav class="nav" aria-label="{{ ui.navMain }}">
     <ul class="wrap">
       {%- for i in v.nav.top %}
-      <li{% if i.top and v.nav.clothes.length %} class="gap"{% endif %}>{{ item(i, page.url) }}</li>
+      <li{% if i.top and v.nav.clothes.length %} class="gap"{% endif %}>{{ item(i, page.url, "", here) }}</li>
       {%- endfor %}
     </ul>
   </nav>

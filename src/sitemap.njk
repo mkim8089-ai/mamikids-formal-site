@@ -10,4 +10,12 @@ eleventyExcludeFromCollections: true
   <url><loc>{{ v.site.url }}{{ p.url }}</loc></url>
 {%- endif %}
 {%- endfor %}
+{%- for l in catalog.lists %}
+{%- if l.seo.index %}
+  <url><loc>{{ v.site.url }}{{ l.url }}</loc></url>
+{%- endif %}
+{%- endfor %}
+{%- for p in catalog.products %}
+  <url><loc>{{ v.site.url }}{{ p.url }}</loc></url>
+{%- endfor %}
 </urlset>

@@ -4,6 +4,21 @@
 {%- endmacro %}
 
 {#- 메뉴 한 칸. 지금 보는 페이지면 aria-current 를 붙여 밑줄과 굵은 글씨로 알린다(색만으로 알리지 않기). #}
-{% macro item(i, pageUrl, cls) -%}
-<a href="{{ i.url }}"{% if cls %} class="{{ cls }}"{% endif %}{% if pageUrl == i.url %} aria-current="page"{% endif %}>{{ i.name }}</a>
+{% macro item(i, pageUrl, cls, here) -%}
+<a href="{{ i.url }}"{% if cls %} class="{{ cls }}"{% endif %}{% if pageUrl == i.url %} aria-current="page"{% elif here == i.url %} aria-current="true"{% endif %}>{{ i.name }}</a>
+{%- endmacro %}
+
+{#- 옷 카드 한 장(목록, 홈, 상세의 함께 보여 줄 옷). 사진의 대체 글은 비운다(바로 아래 이름이 같은 링크 안에 있다).
+    값, 호수, 대여와 구매 딱지는 데이터에 있을 때만 나온다. '가격 문의' 같은 말로 채우지 않는다. #}
+{% macro card(p, ui) -%}
+<a class="card" href="{{ p.url }}"><img src="{{ p.card.src }}" srcset="{{ p.card.srcset }}" sizes="(min-width: 960px) 270px, 50vw" width="{{ p.card.w }}" height="{{ p.card.h }}" alt="" loading="lazy"><h3>{{ p.name }}</h3>
+  {%- if p.uses.length %}<p class="tags">{% for u in p.uses %}<span>{{ ui.use[u] }}</span>{% endfor %}</p>{% endif %}
+  <p class="meta">{{ p.colorNames }}{% if p.sizeRange %}, {{ p.sizeRange }}{% endif %}</p>
+  {%- if p.price.cardRent %}<p class="price">{{ p.price.cardRent }}</p>{% endif %}
+  {%- if p.price.cardBuy %}<p class="price">{{ p.price.cardBuy }}</p>{% endif %}</a>
+{%- endmacro %}
+
+{#- 사진이 든 큰 단추(행사로 찾기, 옷으로 찾기, 다른 옷도 보기) #}
+{% macro tile(l) -%}
+<a class="tile" href="{{ l.url }}"><img src="{{ l.tile.src }}" srcset="{{ l.tile.srcset }}" sizes="(min-width: 960px) 360px, 50vw" width="{{ l.tile.w }}" height="{{ l.tile.h }}" alt="" loading="lazy"><span>{{ l.name }}</span></a>
 {%- endmacro %}

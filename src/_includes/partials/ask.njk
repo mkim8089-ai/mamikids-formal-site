@@ -1,0 +1,16 @@
+{#- 물어보기(전화와 카카오톡. 번호나 채널이 있을 때만 이 칸이 생긴다. 문구초안 2-5). askLevel 은 제목 단계(h2 나 h3). #}
+{%- set c = v.site.contact %}
+{%- if c.phone or c.kakaoUrl %}
+<div class="ask">
+  {% if askLevel == 2 %}<h2 class="pd-h">{{ ui.list.askTitle }}</h2>{% else %}<h3>{{ ui.list.askTitle }}</h3>{% endif %}
+  {%- if c.kakaoUrl %}
+  <p><a class="more" href="{{ c.kakaoUrl }}" target="_blank" rel="noopener">{{ ui.kakao }}</a></p>
+  {%- endif %}
+  {%- if c.phone %}
+  <p><a class="more" href="tel:{{ c.phone }}">{{ ui.phone }} {{ c.phone }}</a></p>
+  {%- endif %}
+  {%- if c.hours %}
+  <p>{{ c.hours }}</p>
+  {%- endif %}
+</div>
+{%- endif %}

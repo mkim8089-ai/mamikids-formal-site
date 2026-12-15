@@ -1,0 +1,14 @@
+{#- 대여 세 걸음(홈과 옷 목록에서 같은 글을 쓴다. 문구초안 2-2). 대여 안내 페이지가 있을 때만 그리로 가는 길이 나온다. #}
+<section class="sec tint" aria-labelledby="h-steps">
+  <div class="wrap">
+    <h2 class="sec-h" id="h-steps">{{ v.home.steps.title }}</h2>
+    <ol class="steps">
+      {%- for s in v.home.steps.items %}
+      <li><div><h3>{{ s.title }}</h3><p>{{ s.body }}</p></div></li>
+      {%- endfor %}
+    </ol>
+    {%- if v.nav.byKey.rental %}
+    <p class="sec-foot"><a class="more" href="{{ v.nav.byKey.rental.url }}">{{ v.home.steps.more }}</a></p>
+    {%- endif %}
+  </div>
+</section>

@@ -1,5 +1,5 @@
 {
-  "_note": "검사용 본보기 값. FORMAL_SAMPLE=1 로 빌드할 때만 쓰이고(_site_sample 폴더. 올라가지 않음) 진짜 사이트에는 나오지 않는다. 메뉴가 다 서고 연락처와 회사 정보가 다 찼을 때 머리, 아래 띠, 맨 아래가 깨지지 않는지 보려는 것. 번호와 이름은 한눈에 가짜로 보이게 적는다.",
+  "_note": "검사용 본보기 값. FORMAL_SAMPLE=1 로 빌드할 때만 쓰이고(_site_sample 폴더. 올라가지 않음) 진짜 사이트에는 나오지 않는다. 메뉴가 다 서고 값, 호수, 행사, 연락처, 회사 정보가 다 찼을 때 화면이 깨지지 않는지 보려는 것. 번호와 이름과 값은 한눈에 가짜로 보이게 적는다(값은 11,110원과 99,990원 같은 꼴). 어느 옷이 돌복인지, 대여인지 구매인지도 아무렇게나 붙인 것이고 Claude 가 그렇게 본 것이 아니다.",
   "site": {
     "company": {
       "ceo": "본보기",
@@ -10,8 +10,541 @@
       "mailOrder": "제0000-본보기-0000호 (본보기시청)",
       "hosting": "본보기 호스팅"
     },
-    "contact": { "phone": "000-0000-0000", "kakaoUrl": "https://pf.kakao.com/_sample", "hours": "본보기 시간" },
-    "store": { "open": true }
+    "contact": {
+      "phone": "000-0000-0000",
+      "kakaoUrl": "https://pf.kakao.com/_sample",
+      "hours": "본보기 시간"
+    },
+    "store": {
+      "open": true
+    }
   },
-  "worryValues": ["본보기: 안 맞을 때 해 드리는 것을 적는 자리예요.", "본보기: 값을 받지 않는 범위를 적는 자리예요.", "본보기: 토요일 행사라면 언제 받고 언제 돌려주는지 적는 자리예요."]
+  "worryValues": [
+    "본보기: 안 맞을 때 해 드리는 것을 적는 자리예요.",
+    "본보기: 값을 받지 않는 범위를 적는 자리예요.",
+    "본보기: 토요일 행사라면 언제 받고 언제 돌려주는지 적는 자리예요."
+  ],
+  "pages": {
+    "apply": true
+  },
+  "sizes": [
+    {
+      "key": "a",
+      "name": "본보기 가",
+      "age": "본보기 개월 수",
+      "height": "본보기 키",
+      "weight": null,
+      "under36": true
+    },
+    {
+      "key": "b",
+      "name": "본보기 나",
+      "age": "본보기 개월 수",
+      "height": "본보기 키",
+      "weight": null,
+      "under36": false
+    },
+    {
+      "key": "c",
+      "name": "본보기 다",
+      "age": "본보기 나이",
+      "height": "본보기 키",
+      "weight": null,
+      "under36": false
+    },
+    {
+      "key": "d",
+      "name": "본보기 라",
+      "age": "본보기 나이",
+      "height": "본보기 키",
+      "weight": null,
+      "under36": false
+    }
+  ],
+  "products": {
+    "d08": {
+      "draft": [],
+      "events": [
+        "hwadong",
+        "concert"
+      ],
+      "addedOn": "2000-01-03",
+      "sizes": [
+        {
+          "size": "a",
+          "rent": true,
+          "buy": true,
+          "kc": null,
+          "measures": {
+            "총길이": 0,
+            "가슴둘레": 0
+          }
+        },
+        {
+          "size": "b",
+          "rent": true,
+          "buy": true,
+          "kc": null,
+          "measures": {}
+        },
+        {
+          "size": "c",
+          "rent": false,
+          "buy": true,
+          "kc": null,
+          "measures": {}
+        },
+        {
+          "size": "d",
+          "rent": false,
+          "buy": false,
+          "kc": null,
+          "measures": {}
+        }
+      ],
+      "rent": {
+        "on": true,
+        "price": 11110,
+        "includes": [
+          "본보기 속치마"
+        ],
+        "prepDays": null,
+        "note": null
+      },
+      "buy": {
+        "on": true,
+        "price": 99990,
+        "cafe24No": null,
+        "note": null
+      },
+      "notIncluded": [
+        "구두",
+        "양말"
+      ],
+      "goesWith": [
+        {
+          "id": "s05",
+          "why": "match"
+        },
+        {
+          "id": "d11",
+          "why": "match"
+        },
+        {
+          "id": "a01",
+          "why": "shoes"
+        }
+      ],
+      "source": "made",
+      "info": {
+        "model": "본보기-000",
+        "material": "본보기 소재 000",
+        "age": "본보기 나이",
+        "maker": "본보기 제조자",
+        "importer": null,
+        "madeIn": "대한민국",
+        "madeYm": "0000년 00월",
+        "care": "본보기 세탁 방법",
+        "warnings": [
+          "본보기 주의 글"
+        ]
+      },
+      "kc": {
+        "grade": "supplier",
+        "no": null,
+        "checkedOn": "2000-01-01"
+      }
+    },
+    "d01": {
+      "events": [
+        "dol",
+        "hwadong"
+      ],
+      "addedOn": "2000-01-04",
+      "sizes": [
+        {
+          "size": "a",
+          "rent": true,
+          "buy": true,
+          "kc": null,
+          "measures": {}
+        },
+        {
+          "size": "b",
+          "rent": true,
+          "buy": true,
+          "kc": null,
+          "measures": {},
+          "rentPrice": 22220
+        }
+      ],
+      "rent": {
+        "on": true,
+        "price": 11110,
+        "includes": [],
+        "prepDays": null,
+        "note": null
+      },
+      "buy": {
+        "on": true,
+        "price": 99990,
+        "cafe24No": null,
+        "note": null
+      },
+      "kc": {
+        "grade": "safety",
+        "no": "본보기-0000-0000",
+        "checkedOn": "2000-01-01"
+      }
+    },
+    "d02": {
+      "events": [
+        "dol"
+      ],
+      "sizes": [
+        {
+          "size": "a",
+          "rent": true,
+          "buy": true,
+          "kc": null,
+          "measures": {}
+        },
+        {
+          "size": "b",
+          "rent": true,
+          "buy": true,
+          "kc": null,
+          "measures": {}
+        },
+        {
+          "size": "c",
+          "rent": true,
+          "buy": true,
+          "kc": null,
+          "measures": {}
+        }
+      ],
+      "rent": {
+        "on": true,
+        "price": 11110,
+        "includes": [],
+        "prepDays": null,
+        "note": null
+      },
+      "buy": {
+        "on": false,
+        "price": null,
+        "cafe24No": null,
+        "note": "이 옷은 대여만 해요."
+      }
+    },
+    "d03": {
+      "events": [
+        "dol",
+        "concert"
+      ],
+      "sizes": [
+        {
+          "size": "b",
+          "rent": true,
+          "buy": true,
+          "kc": null,
+          "measures": {}
+        },
+        {
+          "size": "c",
+          "rent": true,
+          "buy": true,
+          "kc": null,
+          "measures": {}
+        }
+      ],
+      "rent": {
+        "on": true,
+        "price": 11110,
+        "includes": [],
+        "prepDays": null,
+        "note": null
+      },
+      "buy": {
+        "on": true,
+        "price": 99990,
+        "cafe24No": null,
+        "note": null
+      }
+    },
+    "d06": {
+      "events": [
+        "dol"
+      ],
+      "sizes": [
+        {
+          "size": "a",
+          "rent": true,
+          "buy": true,
+          "kc": null,
+          "measures": {}
+        }
+      ],
+      "rent": {
+        "on": false,
+        "price": null,
+        "includes": [],
+        "prepDays": null,
+        "note": "이 옷은 구매만 돼요."
+      },
+      "buy": {
+        "on": true,
+        "price": 99990,
+        "cafe24No": null,
+        "note": null
+      },
+      "source": "import",
+      "info": {
+        "model": "본보기-000",
+        "material": "본보기 소재 000",
+        "age": "본보기 나이",
+        "maker": null,
+        "importer": "본보기 수입자",
+        "madeIn": "본보기 나라",
+        "madeYm": "0000년 00월",
+        "care": "본보기 세탁 방법",
+        "warnings": [
+          "본보기 주의 글"
+        ]
+      }
+    },
+    "d07": {
+      "events": [
+        "hwadong"
+      ],
+      "goesWith": [
+        {
+          "id": "s05",
+          "why": "match"
+        }
+      ],
+      "rent": {
+        "on": true,
+        "price": null,
+        "includes": [],
+        "prepDays": null,
+        "note": null
+      }
+    },
+    "d11": {
+      "status": "soon"
+    },
+    "s01": {
+      "events": [
+        "dol"
+      ],
+      "sizes": [
+        {
+          "size": "a",
+          "rent": true,
+          "buy": true,
+          "kc": null,
+          "measures": {}
+        },
+        {
+          "size": "b",
+          "rent": true,
+          "buy": true,
+          "kc": null,
+          "measures": {}
+        },
+        {
+          "size": "c",
+          "rent": true,
+          "buy": true,
+          "kc": null,
+          "measures": {}
+        }
+      ],
+      "rent": {
+        "on": true,
+        "price": 11110,
+        "includes": [],
+        "prepDays": null,
+        "note": null
+      },
+      "buy": {
+        "on": false,
+        "price": null,
+        "cafe24No": null,
+        "note": "이 옷은 대여만 해요."
+      }
+    },
+    "s03": {
+      "events": [
+        "dol",
+        "hwadong"
+      ],
+      "addedOn": "2000-01-02",
+      "sizes": [
+        {
+          "size": "a",
+          "rent": true,
+          "buy": true,
+          "kc": null,
+          "measures": {}
+        },
+        {
+          "size": "b",
+          "rent": true,
+          "buy": true,
+          "kc": null,
+          "measures": {}
+        }
+      ],
+      "rent": {
+        "on": true,
+        "price": 11110,
+        "includes": [],
+        "prepDays": null,
+        "note": null
+      },
+      "buy": {
+        "on": true,
+        "price": 99990,
+        "cafe24No": null,
+        "note": null
+      }
+    },
+    "s04": {
+      "events": [
+        "dol",
+        "concert"
+      ],
+      "sizes": [
+        {
+          "size": "b",
+          "rent": true,
+          "buy": true,
+          "kc": null,
+          "measures": {}
+        },
+        {
+          "size": "c",
+          "rent": true,
+          "buy": true,
+          "kc": null,
+          "measures": {}
+        }
+      ],
+      "rent": {
+        "on": true,
+        "price": 11110,
+        "includes": [],
+        "prepDays": null,
+        "note": null
+      }
+    },
+    "s05": {
+      "events": [
+        "dol",
+        "hwadong"
+      ],
+      "sizes": [
+        {
+          "size": "c",
+          "rent": true,
+          "buy": true,
+          "kc": null,
+          "measures": {}
+        }
+      ],
+      "goesWith": [
+        {
+          "id": "d07",
+          "why": "match"
+        }
+      ],
+      "rent": {
+        "on": false,
+        "price": null,
+        "includes": [],
+        "prepDays": null,
+        "note": "이 옷은 구매만 돼요."
+      },
+      "buy": {
+        "on": true,
+        "price": 99990,
+        "cafe24No": null,
+        "note": null
+      }
+    }
+  },
+  "photoModels": {
+    "10월촬영_12_레드_가디건과_튤_스커트/12-03_2274.jpg": {
+      "height": "000",
+      "size": "b"
+    }
+  },
+  "addProducts": [
+    {
+      "id": "a01",
+      "name": "본보기 구두",
+      "draft": [],
+      "kind": "shoes",
+      "who": "girl",
+      "events": [],
+      "summary": "본보기로 넣은 구두 한 줄 설명이에요.",
+      "addedOn": null,
+      "status": "show",
+      "colors": [
+        {
+          "code": "sv",
+          "name": "본보기 색",
+          "tone": "gray",
+          "photos": [
+            {
+              "file": "작은사본_원본찾는중/A01_흰_드레스_프릴소매.jpg",
+              "cut": "full",
+              "small": true,
+              "model": {
+                "height": null,
+                "size": null
+              }
+            }
+          ]
+        }
+      ],
+      "sizes": [],
+      "rent": {
+        "on": null,
+        "price": null,
+        "includes": [],
+        "prepDays": null,
+        "note": null
+      },
+      "buy": {
+        "on": true,
+        "price": 99990,
+        "cafe24No": null,
+        "note": null
+      },
+      "parts": [],
+      "notIncluded": [],
+      "goesWith": [],
+      "source": null,
+      "info": {
+        "model": null,
+        "material": null,
+        "age": null,
+        "maker": null,
+        "importer": null,
+        "madeIn": null,
+        "madeYm": null,
+        "care": null,
+        "warnings": []
+      },
+      "kc": {
+        "grade": null,
+        "no": null,
+        "checkedOn": null
+      }
+    }
+  ]
 }

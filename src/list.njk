@@ -1,0 +1,106 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: catalog.lists
+  size: 1
+  alias: list
+permalink: "{{ list.url }}"
+---
+{% from "partials/macros.njk" import card, tile %}
+{#- 옷 목록. 이 틀 하나로 행사 페이지(돌복, 화동, 연주회와 콩쿨)와 품목 목록(드레스, 정장, 구두와 소품)을 만든다.
+    차례는 docs/설계/메뉴와페이지.md 7-2, 7-3. 옷이 없는 칸은 페이지도 메뉴도 생기지 않는다(catalog).
+    걸러 보기는 고를 값이 둘 넘게 있는 묶음만 나오고, 스크립트가 켜져 있을 때만 보인다(꺼져 있으면 옷이 모두 보인다).
+    첫 묶음만 늘 보이고 나머지는 휴대폰에서 '조건 더 보기' 안에 접힌다. #}
+{%- set L = ui.list %}
+<div class="page-top"><div class="wrap">
+  <h1>{{ list.h1 }}</h1>
+  <p>{{ list.intro }}</p>
+</div></div>
+
+<section class="list" aria-labelledby="list-h" data-list data-t-count="{{ L.count }}" data-t-more="{{ L.more }}" data-t-more-picked="{{ L.morePicked }}" data-t-remove="{{ L.chipRemove }}">
+  <div class="wrap">
+    <h2 class="vh" id="list-h">{{ L.heading }}</h2>
+    {%- if list.filters.length %}
+    <div class="filter" role="group" aria-label="{{ L.filter }}" data-js>
+      {%- for f in list.filters %}
+      {%- if loop.index == 2 %}
+      <button type="button" class="fmore-btn" aria-expanded="false" aria-controls="fmore">{{ L.more }}</button>
+      <div class="fmore" id="fmore" hidden>
+      {%- endif %}
+      <fieldset class="fgroup" data-group="{{ f.key }}"><legend>{{ f.label }}</legend><div>
+        {%- for o in f.options %}<button type="button" class="fbtn" data-v="{{ o.v }}" aria-pressed="false">{{ o.name }}</button>{% endfor -%}
+      </div></fieldset>
+      {%- if loop.last and loop.length > 1 %}
+      </div>
+      {%- endif %}
+      {%- endfor %}
+    </div>
+    <div class="picked" data-js>
+      <p class="count" role="status"></p>
+      <div class="chips"></div>
+      <button type="button" class="clear" hidden>{{ L.clear }}</button>
+    </div>
+    {%- endif %}
+    <ul class="cards list-cards">
+      {%- for p in list.items %}
+      <li data-who="{{ p.attrs.who }}" data-use="{{ p.attrs.use }}" data-size="{{ p.attrs.size }}" data-color="{{ p.attrs.color }}" data-event="{{ p.attrs.event }}" data-kind="{{ p.attrs.kind }}">{{ card(p, ui) }}</li>
+      {%- endfor %}
+    </ul>
+    {%- if list.filters.length %}
+    <div class="empty" hidden>
+      <h2>{{ L.emptyTitle }}</h2>
+      <p>{{ L.emptyBodyAsk if (v.site.contact.phone or v.site.contact.kakaoUrl) else L.emptyBody }}</p>
+      <div class="acts">
+        <button type="button" class="btn clear-all">{{ L.clear }}</button>
+        {%- if v.nav.byKey.store %}
+        <a class="btn line" href="{{ v.nav.byKey.store.url }}">{{ v.nav.byKey.store.name }}</a>
+        {%- endif %}
+        {%- if v.site.contact.phone or v.site.contact.kakaoUrl %}
+        <a class="btn line" href="#ask">{{ L.askTitle }}</a>
+        {%- endif %}
+      </div>
+    </div>
+    {%- endif %}
+  </div>
+</section>
+
+{#- 대여 세 걸음은 대여 되는 옷이 있는 화면에만, 세 걱정은 행사 페이지에만(7-2 의 5, 7-3 의 4) #}
+{%- if list.hasRent %}
+{% include "partials/steps.njk" %}
+{%- if list.type == "event" %}
+{% include "partials/worries.njk" %}
+{%- endif %}
+{%- endif %}
+
+{%- set others = [] %}
+{%- for l in catalog.categoryLists %}{% if l.key != list.key %}{% set others = (others.push(l), others) %}{% endif %}{% endfor %}
+{%- set hasAsk = v.site.contact.phone or v.site.contact.kakaoUrl %}
+{%- if others.length or v.nav.byKey.store or hasAsk %}
+<section class="sec" aria-labelledby="h-other">
+  <div class="wrap">
+    {%- if others.length %}
+    <h2 class="sec-h" id="h-other">{{ L.others }}</h2>
+    <ul class="tiles n{{ others.length }}">
+      {%- for l in others %}
+      <li>{{ tile(l) }}</li>
+      {%- endfor %}
+    </ul>
+    {%- else %}
+    <h2 class="vh" id="h-other">{{ L.others }}</h2>
+    {%- endif %}
+    {%- if v.nav.byKey.store %}
+    <div class="ask">
+      <h3>{{ L.storeTitle }}</h3>
+      {%- if v.site.store.hours %}
+      <p>{{ v.site.store.hours }}</p>
+      {%- endif %}
+      <p><a class="btn" href="{{ v.nav.byKey.store.url }}">{{ v.nav.byKey.store.name }}</a></p>
+    </div>
+    {%- endif %}
+    <div id="ask">
+    {%- set askLevel = 3 %}
+    {% include "partials/ask.njk" %}
+    </div>
+  </div>
+</section>
+{%- endif %}

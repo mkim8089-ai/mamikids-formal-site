@@ -1,5 +1,9 @@
-{#- 모든 페이지의 바탕 틀. 글은 데이터(src/_data)에서만 온다. 제목과 설명은 페이지의 seoKey 로 v.seo 에서 찾는다. -#}
-{%- set meta = v.seo[seoKey] -%}
+{#- 모든 페이지의 바탕 틀. 글은 데이터(src/_data)에서만 온다. 제목과 설명은 페이지의 seoKey 로 v.seo 에서 찾고,
+    옷 목록(list)과 옷 상세(prod)는 옷 데이터에서 만든 것(catalog)을 쓴다. -#}
+{%- set meta = list.seo if list else (prod.seo if prod else v.seo[seoKey]) -%}
+{%- set og = prod.og if (prod and prod.og) else v.site.ogImage -%}
+{#- 메뉴에서 '지금 여기'로 표시할 칸: 옷 상세에서는 그 옷의 품목 #}
+{%- set here = prod.category.url if prod else page.url -%}
 <!doctype html>
 <html lang="ko">
 <head>
@@ -20,14 +24,18 @@
   {%- if v.site.indexable and meta.index %}
   <meta property="og:url" content="{{ v.site.url }}{{ page.url }}">
   {%- endif %}
-  <meta property="og:image" content="{{ v.site.url }}{{ v.site.ogImage.src }}">
-  <meta property="og:image:width" content="{{ v.site.ogImage.width }}">
-  <meta property="og:image:height" content="{{ v.site.ogImage.height }}">
+  <meta property="og:image" content="{{ v.site.url }}{{ og.src }}">
+  <meta property="og:image:width" content="{{ og.width }}">
+  <meta property="og:image:height" content="{{ og.height }}">
   <meta name="twitter:card" content="summary_large_image">
   {#- 검색 결과의 사이트 이름을 알려 주는 표시. 홈에만, 검색을 연 뒤에만. #}
   {%- if page.url == "/" and v.site.indexable %}
   <script type="application/ld+json">{{ { "@context": "https://schema.org", "@type": "WebSite", "name": v.site.name, "alternateName": v.site.nameEn, "url": v.site.url + "/" } | json | safe }}</script>
   {%- endif %}
+  {#- 지나온 길과 옷 꼬리표(옷 목록과 상세). 값은 모두 데이터에서 온다(검색준비.md 6번). #}
+  {%- for x in (list.ld if list else (prod.ld if prod else [])) %}
+  <script type="application/ld+json">{{ x | json | safe }}</script>
+  {%- endfor %}
   {%- if v.site.verification.naver %}
   <meta name="naver-site-verification" content="{{ v.site.verification.naver }}">
   {%- endif %}
@@ -43,16 +51,23 @@
   <link rel="stylesheet" href="/fonts/pretendard/pretendard.css">
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/site.css">
+  {#- 스크립트가 켜져 있을 때만 보일 것(걸러 보기, 사진 넘기기 단추)을 가르는 표시 #}
+  <script>document.documentElement.className = "js";</script>
   <script src="/js/site.js" defer></script>
 </head>
-<body class="{{ 'has-bar' if v.bar.length }}" data-logo="{{ v.site.logo.style }}">
+{#- 옷 상세에서는 아래 띠 대신 '대여 예약 신청' 단추가 붙어 따라온다(띠 둘이 겹치지 않게. 메뉴와페이지.md 1-3) #}
+{%- set showBar = v.bar.length and not prod -%}
+{%- set buybar = prod and not prod.soon and prod.rentOn and v.pages.apply -%}
+<body class="{{ 'has-bar' if showBar }}{{ ' has-buybar' if buybar }}" data-logo="{{ v.site.logo.style }}">
   <a class="skip" href="#main">{{ ui.skip }}</a>
   {% include "partials/header.njk" %}
   <main id="main">
     {{ content | safe }}
   </main>
   {% include "partials/footer.njk" %}
+  {%- if showBar %}
   {% include "partials/bottombar.njk" %}
+  {%- endif %}
   {#- 방문 통계(Cloudflare 웹 분석. 쿠키를 쓰지 않음). 빌드 변수 ANALYTICS_TOKEN 이 있을 때만(정할 것 40). #}
   {%- if env.analyticsToken and not v.site.analytics.auto %}
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "{{ env.analyticsToken }}"}'></script>
