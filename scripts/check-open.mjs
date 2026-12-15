@@ -1,12 +1,13 @@
 // 여는 날 점검. 가족이 줘야 하는 값이 비어 있는 곳을 한 번에 짚는다(docs/설계/전체설계.md 4-4). npm test 에는 들어 있지 않다.
 // 지금 돌리면 거의 다 걸린다. 걸린 것의 목록이 곧 '가족에게 받을 것' 목록이다. 뒤의 '정N'은 docs/정할것.md 의 번호.
 // 보는 것: 회사 정보와 연락처, 매장, 대여 규정의 값(terms.json), 서지 않은 안내 화면과 답이 없는 질문, 아직 만들지 않은 페이지, 옷마다의 값(check-products.mjs --open).
-// 약관 셋에 대한 점검(시행일, 남은 빈 자리, 옷값)은 약관 화면을 만들 때(D3b) 더한다.
+// 약관 셋(D3b): 빈 값, 시행일, 대표가 읽은 날, 글이 바탕으로 삼은 것과 어긋난 것, 넣기 전에 사람이 다시 볼 줄. 대여하는 옷마다의 '옷값'은 옷 데이터에 칸이 생긴 뒤(D4)에 더한다.
 // 쓰는 법: npm run check:open   (걸린 것이 있으면 종료 코드 2)
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { buildCatalog } from "../src/_lib/catalog.js";
 import { buildGuide } from "../src/_lib/guide.js";
+import { buildLegal } from "../src/_lib/legal.js";
 const read = (f) => JSON.parse(readFileSync(`src/_data/${f}`, "utf8"));
 const site = read("site.json"), terms = read("terms.json"), nav = read("nav.json"), guideText = read("guide.json");
 const groups = [];
@@ -34,9 +35,30 @@ const need = Object.entries(terms._ask).filter(([p]) => {
   const val = get(terms, p);
   if (p.startsWith("deposit.") && p !== "deposit.on") return terms.deposit.on === true && empty(val); // 보증금을 받을 때만 묻는다
   if (p === "answers.hanbok") return false; // 답을 올리지 않아도 되는 질문(정44)
+  if (p === "privacy.smsCo") return terms.privacy.sms === true && empty(val); // 문자 발송 회사를 쓸 때만
+  if (p.startsWith("privacy.overseas") && p !== "privacy.overseas") return terms.privacy.overseas === true && empty(val); // 장부를 구글에 둘 때만
   return empty(val);
 });
-group("대여 규정의 값 (src/_data/terms.json. 운영방침초안.md 6번 표에 답하면 채워짐)", need.map(([p, [label, n]]) => `${label} (정${n}) ← ${p}`));
+const forLegal = ([p]) => p.startsWith("contract.") || p.startsWith("privacy.");
+const askLine = ([p, [label, n]]) => `${label} (정${n}) ← ${p}`;
+group("대여 규정의 값 (src/_data/terms.json. 운영방침초안.md 6번 표에 답하면 채워짐)", need.filter((x) => !forLegal(x)).map(askLine));
+group("약관에 적을 값 (src/_data/terms.json 의 contract 와 privacy. 약관초안.md 3-3, 4-4)", need.filter(forLegal).map(askLine));
+
+// 3-2. 약관 셋: 값이 다 차고, 시행일과 대표가 읽은 날이 있어야 페이지가 생긴다
+const legal = buildLegal({ site, terms, nav });
+const legalItems = [];
+for (const d of legal.docs) {
+  if (d.on) continue;
+  const why = [];
+  if (d.missing.length) why.push(`빈 값 ${d.missing.length}곳(${d.missing.join(", ")})`);
+  if (d.noDate) why.push("시행일이 없음(정8)");
+  if (d.noReview) why.push("대표가 읽고 좋다고 한 날이 없음(정80)");
+  legalItems.push(`'${d.name}' 화면(${d.url})이 생기지 않음: ${why.join(" / ")} ← src/_data/legal/${d.key}.json`);
+  for (const b of d.broken) legalItems.push(`  '${d.name}'의 글을 고쳐야 함: ${b.why}`);
+  for (const r of d.recheck) legalItems.push(`  넣기 전에 사람이 볼 것: ${r}`);
+}
+if (legalItems.length) legalItems.push("세 글을 법무사나 변호사에게 보였는지(Claude 는 법률 전문가가 아님. 약관초안.md 맨 위)");
+group("약관 셋 (이용약관, 대여 약관, 개인정보처리방침)", legalItems);
 
 // 4. 서지 않은 화면, 답이 없는 질문
 const cat = buildCatalog(false);
@@ -51,7 +73,7 @@ for (const s of guideText.rental.sections) if (!have.has(s.id) && s.kind !== "as
 const answered = new Set(g.faq.groups.flatMap((gr) => gr.items.map((i) => i.id)));
 const unanswered = guideText.faq.groups.flatMap((gr) => gr.items).filter((i) => !answered.has(i.id) && i.id !== "q25");
 if (unanswered.length) pages.push(`자주 묻는 질문 가운데 답이 없어 올리지 않은 것 ${unanswered.length}개: ${unanswered.map((i) => i.q).join(" / ")}`);
-for (const i of [...nav.guide, ...nav.legal, ...nav.flow]) if (!(i.key in g.computed) && !i.ready) pages.push(`'${i.name}' 화면(${i.url}): 아직 만들지 않음`);
+for (const i of [...nav.guide, ...nav.flow]) if (!(i.key in g.computed) && !i.ready) pages.push(`'${i.name}' 화면(${i.url}): 아직 만들지 않음`);
 group("아직 없는 화면과 빠져 있는 칸", pages);
 
 // 5. 여는 날에 바꾸는 설정

@@ -1,5 +1,5 @@
 {
-  "_note": "대여와 매장 규정의 값을 적는 한 곳(docs/설계/운영방침초안.md 7번). 대여 안내, 세 토막, 자주 묻는 질문, 홈의 세 걱정, 상세가 모두 여기서 꺼내 쓴다. 가족이 정하기 전에는 null(표는 빈 묶음)로 두고, 비어 있으면 그 값을 쓰는 줄이 화면에서 빠진다. Claude 가 값을 지어 적지 않는다. 무엇을 누구에게 물어야 하는지는 _ask 에 있고(뒤의 숫자는 docs/정할것.md 의 번호), 여는 날 점검(npm run check:open)이 빈 값을 짚는다. 글에 끼워 넣는 틀은 guide.json 에 있다.",
+  "_note": "대여와 매장 규정의 값을 적는 한 곳(docs/설계/운영방침초안.md 7번). 대여 안내, 세 토막, 자주 묻는 질문, 홈의 세 걱정, 상세가 모두 여기서 꺼내 쓴다. 가족이 정하기 전에는 null(표는 빈 묶음)로 두고, 비어 있으면 그 값을 쓰는 줄이 화면에서 빠진다. Claude 가 값을 지어 적지 않는다. 무엇을 누구에게 물어야 하는지는 _ask 에 있고(뒤의 숫자는 docs/정할것.md 의 번호), 여는 날 점검(npm run check:open)이 빈 값을 짚는다. 글에 끼워 넣는 틀은 guide.json 에 있다. contract 와 privacy 묶음은 약관 셋(src/_data/legal/)이 쓰는 값이다(2026-12-16 D3b). 약관은 '~합니다' 말투라서 문장으로 받는 값은 그 말투로 적는다.",
   "_ask": {
     "booking.reply": [
       "신청에 답하는 때. '영업일 하루 안에'처럼 '~에'로 끝나는 말",
@@ -148,6 +148,126 @@
     "answers.hanbok": [
       "한복이나 엄마 옷을 묻는 손님에게 하는 답(한 문장. 답을 올리지 않으려면 비워 둠)",
       44
+    ],
+    "contract.payList": [
+      "약관에 적을 결제 수단. '신용카드'나 '신용카드, 무통장 입금'처럼 쉼표로 이은 말",
+      19
+    ],
+    "contract.guestPay": [
+      "카페24 에서 가입하지 않고 결제할 수 있는지(true 나 false)",
+      34
+    ],
+    "contract.noReturnEx": [
+      "산 옷을 교환, 환불할 수 없는 보기. '꼬리표를 뗀 옷, 세탁한 옷'처럼 쉼표로 이은 말",
+      45
+    ],
+    "contract.returnHow": [
+      "택배로 돌려줄 때 누가 수거를 접수하는지(약관에 적는 '~합니다' 문장)",
+      20
+    ],
+    "contract.fitNotifyBy": [
+      "받은 옷의 호수가 안 맞을 때 알리는 때. '받은 날 밤 9시까지'처럼 '~까지'로 끝나는 말",
+      30
+    ],
+    "contract.extendPerDay": [
+      "미리 알리고 대여 기간을 늘릴 때 하루에 받는 금액(숫자)",
+      5
+    ],
+    "contract.damageFreeEx": [
+      "돈을 받지 않는 얼룩과 흠의 보기. 쉼표로 이은 말(대표가 실물을 보고 고침)",
+      31
+    ],
+    "contract.damageRepairEx": [
+      "수선비나 특수 세탁비를 받는 경우의 보기. 쉼표로 이은 말",
+      31
+    ],
+    "contract.repairCap": [
+      "수선비와 특수 세탁비의 위쪽 한도(숫자)",
+      31
+    ],
+    "contract.damageLossEx": [
+      "다시 빌려줄 수 없게 된 경우의 보기. 쉼표로 이은 말",
+      31
+    ],
+    "contract.lossBasis": [
+      "변상 표의 첫 칸 제목. '옷을 들여온 뒤 지난 때'나 '빌려준 횟수'",
+      31
+    ],
+    "contract.lossRows": [
+      "변상 표. 칸마다 구간(when)과 옷값의 몇 % 를 내는지(pct)",
+      31
+    ],
+    "contract.damageNotifyDays": [
+      "돌려받은 옷의 흠을 손님에게 알리는 기한(며칠. 숫자)",
+      31
+    ],
+    "contract.changeCutoffDays": [
+      "행사 며칠 전부터 날짜나 옷 바꾸기도 취소로 보는지(숫자)",
+      48
+    ],
+    "privacy.keepUnpaid": [
+      "결제하지 않고 끝난 신청을 지우는 때. '날짜를 풀었거나 취소한 날부터 30일'처럼 적는 말",
+      43
+    ],
+    "privacy.keepAsk": [
+      "물어본 기록을 두는 기간. '답을 끝낸 날부터 30일'처럼 적는 말",
+      43
+    ],
+    "privacy.keepVisit": [
+      "매장 예약 기록을 두는 기간. '방문한 날부터 30일'처럼 적는 말",
+      43
+    ],
+    "privacy.adSms": [
+      "새 옷과 행사 소식을 문자나 카카오톡으로 보내는지(true 나 false)",
+      59
+    ],
+    "privacy.shopCo": [
+      "카페24 의 정식 회사 이름(카페24 계약 화면의 글자 그대로)",
+      53
+    ],
+    "privacy.pgCo": [
+      "카드 결제 회사의 정식 이름(PG 계약서의 글자 그대로)",
+      1
+    ],
+    "privacy.courier": [
+      "옷을 보내고 받아 오는 택배 회사 이름",
+      20
+    ],
+    "privacy.sms": [
+      "예약과 배송 안내를 문자나 알림톡 발송 회사를 써서 보내는지(true 나 false)",
+      78
+    ],
+    "privacy.smsCo": [
+      "문자, 알림톡 발송 회사 이름(쓸 때만)",
+      78
+    ],
+    "privacy.overseas": [
+      "예약 장부를 구글 시트(나라 밖 서버)에 두는지(true 나 false. D4 전에 다시 조사)",
+      50
+    ],
+    "privacy.overseasCountry": [
+      "개인정보가 옮겨 가는 나라(구글의 공식 글에서 확인한 말. 구글에 둘 때만)",
+      50
+    ],
+    "privacy.overseasContact": [
+      "구글의 연락처(구글의 공식 글에서 확인. 구글에 둘 때만)",
+      50
+    ],
+    "privacy.overseasRefuse": [
+      "나라 밖 보관을 싫다고 하는 손님이 할 일과 그 결과(약관에 적는 '~합니다' 문장. 구글에 둘 때만)",
+      50
+    ],
+    "privacy.ledgerWho": [
+      "예약 장부를 볼 수 있는 사람. '대표와 관리를 돕는 가족 한 사람'처럼 적는 말",
+      79
+    ],
+    "privacy.analytics": [
+      "방문 통계(Cloudflare 웹 분석)를 켜는지(true 나 false)",
+      40
+    ],
+    "privacy.cctv": [
+      "매장에 CCTV 를 다는지(true 나 false. 달면 처리방침에 한 칸을 더 써야 함)",
+      52
     ]
   },
   "booking": {
@@ -214,5 +334,39 @@
     "gift": null,
     "match": null,
     "hanbok": null
+  },
+  "contract": {
+    "payList": null,
+    "guestPay": null,
+    "noReturnEx": null,
+    "returnHow": null,
+    "fitNotifyBy": null,
+    "extendPerDay": null,
+    "damageFreeEx": null,
+    "damageRepairEx": null,
+    "repairCap": null,
+    "damageLossEx": null,
+    "lossBasis": null,
+    "lossRows": [],
+    "damageNotifyDays": null,
+    "changeCutoffDays": null
+  },
+  "privacy": {
+    "keepUnpaid": null,
+    "keepAsk": null,
+    "keepVisit": null,
+    "adSms": null,
+    "shopCo": null,
+    "pgCo": null,
+    "courier": null,
+    "sms": null,
+    "smsCo": null,
+    "overseas": null,
+    "overseasCountry": null,
+    "overseasContact": null,
+    "overseasRefuse": null,
+    "ledgerWho": null,
+    "analytics": null,
+    "cctv": null
   }
 }

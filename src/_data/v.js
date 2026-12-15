@@ -2,10 +2,12 @@
 // site.json 과 nav.json 을 읽어 '지금 화면에 나올 것'을 셈한다. 값이 없는 칸, 아직 만들지 않은 페이지의 메뉴는 여기서 빠진다.
 // 안내 칸 가운데 대여 안내, 자주 묻는 질문, 매장 피팅 예약은 글과 값이 있을 때 저절로 선다(src/_lib/guide.js). v.guide 가 그 화면들의 글이다.
 // 옷 칸(돌복, 화동, 연주회와 콩쿨, 드레스, 정장, 구두와 소품)은 옷 데이터에서 저절로 선다(src/_lib/catalog.js).
+// 약관 칸(이용약관, 대여 약관, 개인정보처리방침)은 값이 다 찼을 때만 선다(src/_lib/legal.js). v.legal 이 그 글이다.
 // FORMAL_SAMPLE=1 이면 sample.json 의 본보기 값을 덮어쓴다(검사용. 올라가지 않음).
 import { readFileSync } from "node:fs";
 import { buildCatalog } from "../_lib/catalog.js";
 import { buildGuide } from "../_lib/guide.js";
+import { buildLegal } from "../_lib/legal.js";
 
 const read = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url), "utf8"));
 const merge = (a, b) => {
@@ -33,6 +35,9 @@ export default function () {
   const cat = buildCatalog(sample);
   const standing = new Set(cat.standing);
   const clothes = nav.clothes.filter((i) => standing.has(i.key));
+  // 약관 셋: 값이 다 차고 시행일과 대표가 읽은 날이 있는 것만 선다(src/_lib/legal.js). 안내 화면에서 약관으로 가는 길도 이것을 본다.
+  const legalData = buildLegal({ site, terms, nav, sample, sampleLegal: smp.legal });
+  for (const item of nav.legal) item.ready = legalData.computed[item.key];
   // 안내 화면의 글을 채우고, 서는 화면만 메뉴에 올린다. 홈의 세 걱정에 붙는 약속도 같은 값에서 나온다.
   const guideData = buildGuide({ sample, site, terms, nav, standingClothes: standing, categoryLists: cat.categoryLists, anyBuy: cat.products.some((p) => p.buyOn), applyReady: nav.flow.some((i) => i.key === "apply" && i.ready) });
   for (const item of nav.guide) if (item.key in guideData.computed) item.ready = guideData.computed[item.key];
@@ -69,6 +74,7 @@ export default function () {
     nav: { clothes, guide, legal, byKey, top: [...clothes, ...guide.filter((i) => i.top)], footer: [...clothes, ...guide.filter((i) => i.footer !== false)] },
     pages: Object.fromEntries(on(nav.flow).map((i) => [i.key, i])),
     guide: guideData,
+    legal: legalData,
     terms,
     hasMenu: clothes.length + guide.length > 0,
     bar: bar.length >= 3 ? bar : [],

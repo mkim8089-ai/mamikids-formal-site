@@ -1,0 +1,21 @@
+{
+  "_note": "약관 셋(이용약관, 대여 약관, 개인정보처리방침)이 함께 쓰는 말. 약관의 글은 같은 폴더의 terms.json, rental-terms.json, privacy.json 에 있고 바탕은 docs/설계/약관초안.md 다. 셈은 src/_lib/legal.js. 약관은 값이 하나라도 비어 있거나, 시행일(effective)이 없거나, 대표가 읽고 좋다고 한 날(reviewed)이 없으면 페이지가 생기지 않는다. Claude 는 법률 전문가가 아니다. 손님에게 보이기 전에 법무사나 변호사에게 보인다.",
+  "effective": "시행일 {date}",
+  "scheduleCols": { "parcel": "택배로 받을 때", "pickup": "매장에서 찾아갈 때", "back": "돌려주는 날" },
+  "cancel": {
+    "caption": "취소를 알린 날에 따라 돌려주는 돈",
+    "cols": ["취소를 알린 날", "돌려주는 돈"],
+    "within24": "결제하고 24시간 안",
+    "or": "{a}, 또는 {b}",
+    "until": "행사일 {n}일 전까지",
+    "until1": "행사일 하루 전까지",
+    "day": "행사일 당일, 알리지 않고 받지 않은 경우",
+    "all": "모두",
+    "none": "돌려주지 않음",
+    "part": "대여 값의 {keep}% 를 빼고",
+    "example": "날짜 세는 보기: 행사일이 5월 31일이면 {list}입니다.",
+    "exampleItem": "{n}일 전은 5월 {d}일",
+    "exampleItem1": "하루 전은 5월 30일"
+  },
+  "loss": { "caption": "다시 빌려줄 수 없게 되었거나 잃어버린 경우에 내는 돈", "pay": "내는 돈", "cell": "옷값의 {pct}%" }
+}
