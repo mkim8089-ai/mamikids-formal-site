@@ -1,0 +1,45 @@
+{% from "partials/macros.njk" import logo, item %}
+{#- 맨 아래. 유한회사 코디업의 정보만 적는다(휴먼3D 의 것을 쓰지 않는다). 값이 없는 줄은 빠지고, 여는 날 점검이 빠진 줄을 짚는다. #}
+{%- set c = v.site.company %}
+{%- set f = ui.footer %}
+<footer class="foot">
+  <div class="wrap">
+    {{ logo(v.site, ui.homeLabel) }}
+    {%- if v.nav.footer.length %}
+    <nav aria-label="{{ ui.navFooter }}">
+      <ul class="foot-menu">
+        {%- for i in v.nav.footer %}
+        <li>{{ item(i, page.url) }}</li>
+        {%- endfor %}
+      </ul>
+    </nav>
+    {%- else %}
+    <div class="foot-rule"></div>
+    {%- endif %}
+    <div class="foot-info">
+      <p>{{ f.company }} {{ c.name }}{% if c.ceo %} / {{ f.ceo }} {{ c.ceo }}{% endif %}</p>
+      {%- if c.address %}
+      <p>{{ f.address }} {{ c.address }}</p>
+      {%- endif %}
+      {%- if c.phone or c.email %}
+      <p>{% if c.phone %}{{ f.phone }} <a href="tel:{{ c.phone }}">{{ c.phone }}</a>{% endif %}{% if c.phone and c.email %} / {% endif %}{% if c.email %}{{ f.email }} <a href="mailto:{{ c.email }}">{{ c.email }}</a>{% endif %}</p>
+      {%- endif %}
+      {%- if c.bizNo %}
+      <p>{{ f.bizNo }} {{ c.bizNo }} <a href="{{ c.bizCheckUrl }}" target="_blank" rel="noopener">{{ f.bizCheck }}</a></p>
+      {%- endif %}
+      {%- if c.mailOrder %}
+      <p>{{ f.mailOrder }} {{ c.mailOrder }}</p>
+      {%- endif %}
+      {%- if c.hosting %}
+      <p>{{ f.hosting }} {{ c.hosting }}</p>
+      {%- endif %}
+    </div>
+    {%- if v.nav.legal.length %}
+    <ul class="foot-legal">
+      {%- for i in v.nav.legal %}
+      <li>{{ item(i, page.url) }}</li>
+      {%- endfor %}
+    </ul>
+    {%- endif %}
+  </div>
+</footer>

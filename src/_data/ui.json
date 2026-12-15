@@ -1,0 +1,30 @@
+{
+  "_note": "여러 화면에 되풀이되는 짧은 글(단추, 줄 이름, 화면 읽어 주는 기능이 읽는 이름). 글의 바탕은 docs/설계/문구초안.md 2번과 12번.",
+  "skip": "본문 바로가기",
+  "homeLabel": "마미키즈 포멀 홈",
+  "menu": "메뉴",
+  "navMain": "메뉴",
+  "navClothes": "옷 보기",
+  "navGuide": "이용 안내",
+  "navBar": "바로 가기",
+  "navFooter": "맨 아래 메뉴",
+  "phone": "전화",
+  "kakao": "카카오톡",
+  "footer": {
+    "company": "상호",
+    "ceo": "대표",
+    "address": "주소",
+    "phone": "전화",
+    "email": "메일",
+    "bizNo": "사업자등록번호",
+    "bizCheck": "사업자정보 확인",
+    "mailOrder": "통신판매업 신고",
+    "hosting": "호스팅 서비스"
+  },
+  "notFound": {
+    "title": "찾는 페이지가 없어요",
+    "body": "주소가 바뀌었거나 없어진 페이지예요.",
+    "home": "처음으로",
+    "see": "{name} 보기"
+  }
+}

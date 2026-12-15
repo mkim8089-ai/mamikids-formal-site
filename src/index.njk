@@ -1,0 +1,68 @@
+---
+layout: layouts/base.njk
+permalink: /
+seoKey: home
+---
+{#- 홈(틀만. D1). 칸 차례는 docs/설계/메뉴와페이지.md 7-1.
+    옷이 나오는 칸(행사로 찾기, 옷으로 찾기, 새로 들어온 옷)은 D2, 매장 칸은 D3 에서 더한다. #}
+{%- set h = v.home %}
+{%- set rental = v.nav.byKey.rental %}
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-photo"><img src="{{ h.hero.image }}" width="{{ h.hero.width }}" height="{{ h.hero.height }}" alt="{{ h.hero.alt }}" fetchpriority="high"></div>
+    <div class="hero-text">
+      <h1>{{ h.hero.title }}</h1>
+      {%- if v.site.store.open %}
+      <p>{{ h.hero.storeLine }}</p>
+      {%- endif %}
+      {%- if rental or v.nav.byKey.store %}
+      <div class="acts">
+        {%- if rental %}
+        <a class="btn" href="{{ rental.url }}">{{ h.steps.more }}</a>
+        {%- endif %}
+        {%- if v.nav.byKey.store %}
+        <a class="btn line" href="{{ v.nav.byKey.store.url }}">{{ v.nav.byKey.store.name }}</a>
+        {%- endif %}
+      </div>
+      {%- endif %}
+    </div>
+  </div>
+</section>
+
+<section class="sec tint" aria-labelledby="h-steps">
+  <div class="wrap">
+    <h2 class="sec-h" id="h-steps">{{ h.steps.title }}</h2>
+    <ol class="steps">
+      {%- for s in h.steps.items %}
+      <li><div><h3>{{ s.title }}</h3><p>{{ s.body }}</p></div></li>
+      {%- endfor %}
+    </ol>
+    {%- if rental %}
+    <p class="sec-foot"><a class="more" href="{{ rental.url }}">{{ h.steps.more }}</a></p>
+    {%- endif %}
+  </div>
+</section>
+
+{#- 세 걱정. 가족이 정한 약속(value)이 없으면 그 줄은 빠진다. 글이 한 줄도 없고 대여 안내도 아직 없는 걱정은 칸째로 빠진다. #}
+<section class="sec" aria-labelledby="h-worry">
+  <div class="wrap">
+    <h2 class="sec-h" id="h-worry">{{ h.worries.title }}</h2>
+    <ul class="worries">
+      {%- for w in h.worries.items %}
+      {%- if w.body or w.value or rental %}
+      <li>
+        <h3>{{ w.title }}</h3>
+        {%- if w.body %}
+        <p>{{ w.body }}</p>
+        {%- endif %}
+        {%- if w.value %}
+        <p>{{ w.value }}</p>
+        {%- elif rental and not w.body %}
+        <p><a class="more" href="{{ rental.url }}">{{ h.worries.more }}</a></p>
+        {%- endif %}
+      </li>
+      {%- endif %}
+      {%- endfor %}
+    </ul>
+  </div>
+</section>

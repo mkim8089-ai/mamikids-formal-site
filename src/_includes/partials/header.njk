@@ -1,0 +1,63 @@
+{% from "partials/macros.njk" import logo, item %}
+{#- 머리. 휴대폰: 로고와 '메뉴' 단추, 그 아래 옷 칸 한 줄(두 줄로 접힘). 넓은 화면: 로고와 연락처, 그 아래 메뉴 줄.
+    메뉴는 페이지가 있는 칸만 나온다(v.nav). 하나도 없으면 로고만 남는다. #}
+<header class="head">
+  <div class="wrap head-top">
+    {{ logo(v.site, ui.homeLabel) }}
+    {%- if v.hasMenu %}
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="panel" data-menu-btn><i aria-hidden="true"></i>{{ ui.menu }}</button>
+    {%- endif %}
+    {%- if v.site.contact.phone or v.site.contact.kakaoUrl or v.nav.byKey.store %}
+    <div class="util">
+      {%- if v.site.contact.phone %}
+      <a href="tel:{{ v.site.contact.phone }}">{{ ui.phone }} {{ v.site.contact.phone }}</a>
+      {%- endif %}
+      {%- if v.site.contact.kakaoUrl %}
+      <a href="{{ v.site.contact.kakaoUrl }}" target="_blank" rel="noopener">{{ ui.kakao }}</a>
+      {%- endif %}
+      {%- if v.nav.byKey.store %}
+      {{ item(v.nav.byKey.store, page.url, "btn") }}
+      {%- endif %}
+    </div>
+    {%- endif %}
+  </div>
+  {%- if v.hasMenu %}
+  {#- 펼친 메뉴(휴대폰). 펼치면 아래 옷 칸 줄을 감춰 같은 칸이 두 번 보이지 않게 한다. #}
+  <div class="panel" id="panel" hidden>
+    <div class="wrap">
+      {%- if v.nav.clothes.length %}
+      <h2>{{ ui.navClothes }}</h2>
+      <ul>
+        {%- for i in v.nav.clothes %}
+        <li>{{ item(i, page.url) }}</li>
+        {%- endfor %}
+      </ul>
+      {%- endif %}
+      {%- if v.nav.guide.length %}
+      <h2>{{ ui.navGuide }}</h2>
+      <ul>
+        {%- for i in v.nav.guide %}
+        <li>{{ item(i, page.url) }}</li>
+        {%- endfor %}
+      </ul>
+      {%- endif %}
+    </div>
+  </div>
+  {%- if v.nav.clothes.length %}
+  <nav class="wrap quick-nav" aria-label="{{ ui.navClothes }}">
+    <ul class="quick" data-count="{{ v.nav.clothes.length }}">
+      {%- for i in v.nav.clothes %}
+      <li>{{ item(i, page.url) }}</li>
+      {%- endfor %}
+    </ul>
+  </nav>
+  {%- endif %}
+  <nav class="nav" aria-label="{{ ui.navMain }}">
+    <ul class="wrap">
+      {%- for i in v.nav.top %}
+      <li{% if i.top and v.nav.clothes.length %} class="gap"{% endif %}>{{ item(i, page.url) }}</li>
+      {%- endfor %}
+    </ul>
+  </nav>
+  {%- endif %}
+</header>

@@ -1,0 +1,23 @@
+{
+  "_note": "메뉴 이름과 차례(docs/설계/메뉴와페이지.md 1-1). ready 가 true 인 칸만 화면에 나온다. 페이지를 만들면 그 칸을 true 로 바꾼다. 옷 칸(clothes)은 D2 부터 옷이 한 벌이라도 있는지로 저절로 정해진다. 죽은 링크를 만들지 않으려는 것.",
+  "clothes": [
+    { "key": "dol", "name": "돌복", "url": "/dol/", "ready": false },
+    { "key": "hwadong", "name": "화동", "url": "/hwadong/", "ready": false },
+    { "key": "concert", "name": "연주회, 콩쿨", "url": "/concert/", "ready": false },
+    { "key": "dress", "name": "드레스", "url": "/dress/", "ready": false },
+    { "key": "suit", "name": "정장", "url": "/suit/", "ready": false },
+    { "key": "shoes", "name": "구두와 소품", "url": "/shoes/", "ready": false }
+  ],
+  "guide": [
+    { "key": "rental", "name": "대여 안내", "url": "/rental/", "ready": false, "top": true, "bar": true },
+    { "key": "size", "name": "사이즈 안내", "url": "/size/", "ready": false },
+    { "key": "faq", "name": "자주 묻는 질문", "url": "/faq/", "ready": false },
+    { "key": "store", "name": "매장 피팅 예약", "url": "/store/", "ready": false, "util": true, "bar": true },
+    { "key": "about", "name": "브랜드 이야기", "url": "/about/", "ready": false, "footer": false }
+  ],
+  "legal": [
+    { "key": "terms", "name": "이용약관", "url": "/terms/", "ready": false },
+    { "key": "rental-terms", "name": "대여 약관", "url": "/rental-terms/", "ready": false },
+    { "key": "privacy", "name": "개인정보처리방침", "url": "/privacy/", "ready": false }
+  ]
+}
