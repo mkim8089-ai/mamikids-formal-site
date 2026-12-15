@@ -1,0 +1,25 @@
+{#- 세 걱정(홈과 행사 페이지에서 같은 글. 문구초안 2-3). 가족이 정한 약속(value)이 없으면 그 줄은 빠진다.
+    글이 한 줄도 없고 대여 안내도 아직 없는 걱정은 칸째로 빠진다. #}
+{%- set rental = v.nav.byKey.rental %}
+<section class="sec" aria-labelledby="h-worry">
+  <div class="wrap">
+    <h2 class="sec-h" id="h-worry">{{ v.home.worries.title }}</h2>
+    <ul class="worries">
+      {%- for w in v.home.worries.items %}
+      {%- if w.body or w.value or rental %}
+      <li>
+        <h3>{{ w.title }}</h3>
+        {%- if w.body %}
+        <p>{{ w.body }}</p>
+        {%- endif %}
+        {%- if w.value %}
+        <p>{{ w.value }}</p>
+        {%- elif rental and not w.body %}
+        <p><a class="more" href="{{ rental.url }}">{{ v.home.worries.more }}</a></p>
+        {%- endif %}
+      </li>
+      {%- endif %}
+      {%- endfor %}
+    </ul>
+  </div>
+</section>

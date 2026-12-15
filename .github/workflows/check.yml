@@ -21,3 +21,5 @@ jobs:
       - run: npm run build
       - run: npm run check
       - run: npm run check:screens
+      # 본보기 빌드(화면 검사가 만든 _site_sample)의 글자도 한 번 본다
+      - run: node scripts/check-site.mjs _site_sample --sample

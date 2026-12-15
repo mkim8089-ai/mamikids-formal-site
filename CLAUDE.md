@@ -14,11 +14,14 @@
 ## 지금 단계 (2026-12-15 부터 만들기)
 **만들기(D).** 조사(A), 설계(B), 시안(C)은 끝났다(모두 초안). 만들기는 `docs/설계/전체설계.md` 5번의 다섯 단계(D1 뼈대 → D2 상품 → D3 안내 → D4 신청과 결제 → D5 여는 날)대로 가고, 어디까지 왔는지는 `docs/진행.md` 의 할 일 목록에 있다. **결제는 카페24 로 정해졌다(2026-12-09 아드님 결정. 마미키즈처럼 직접 만든 사이트에 결제만 코디업 이름의 카페24).** 결제로 넘기는 코드는 D4 차례가 오고 코디업 카페24 상품 번호가 온 뒤에 만든다. **사이트는 아직 어디에도 올라가 있지 않다**(Cloudflare 프로젝트는 아드님이 만든다. 모델 사진이 든 화면이라 정할 것 13 의 답이 온 뒤에).
 
-## 코드 다루는 법 (2026-12-15 D1 부터)
+## 코드 다루는 법 (2026-12-15 D1 부터. D2 상품까지 끝남)
 - Eleventy 정적 사이트. 내용은 `src/_data/*.json`, 틀은 `src/_includes/` 와 `src/*.njk`, 스타일은 `src/css/`(색과 글꼴 값은 `tokens.css`). **틀에는 글을 직접 쓰지 않는다.**
 - 틀은 `v`(=`src/_data/v.js`)를 읽는다: `v.site`(site.json), `v.nav`(nav.json 에서 `ready` 인 칸만), `v.bar`(휴대폰 아래 띠), `v.home`, `v.seo`(제목과 설명). **값이 없는 줄(null)과 아직 만들지 않은 페이지의 메뉴는 화면에서 빠진다.** 페이지를 만들면 `nav.json` 의 그 칸을 `ready: true` 로.
-- 검사: `npm test` = 데이터 틀(`check:data`) → 빌드 → 글자와 링크(`scripts/check-site.mjs`) → 화면(`scripts/check-screens.mjs`. 390, 1440, 사이 폭, 글자 150%, 키보드, 접근성). 통과한 것만 main 에. 페이지를 더하면 `check-screens.mjs` 의 `PAGES` 에도 더한다.
-- 화면 검사는 빌드 둘을 본다: 진짜(`_site`)와 **본보기(`_site_sample`. `FORMAL_SAMPLE=1`. `src/_data/sample.json` 의 가짜 값으로 메뉴와 회사 정보를 다 채운 모습. 올라가지 않음)**. 본보기 값은 한눈에 가짜로 보이게 적는다.
+- **옷(2026-12-15 D2 부터)**: 옷 한 벌이 `src/_data/products/dress.json`, `suit.json`, `shoes.json` 의 한 줄(칸의 뜻은 `docs/설계/데이터틀.md`. 맨 위 'D2 에서 바뀐 것'부터). 화면이 쓸 꼴로 셈하는 곳은 `src/_lib/catalog.js`(틀에서는 `catalog`): 목록 `src/list.njk`(행사 페이지와 품목 목록을 함께 만듦), 상세 `src/product.njk`(`/p/옷id/`), 홈의 옷 칸. **옷 메뉴는 보이는 옷이 한 벌이라도 있는 칸만 저절로 선다.** 값, 호수, 행사, 옷 정보가 빈 옷은 그 줄이 화면에서 빠진다. 목록의 소개 글은 `lists.json`, 검색 제목과 설명은 `seo.json`.
+- **사진**: 옷 데이터에 `자료/상품사진/` 안의 파일을 적고 `npm run images` 로 줄인 사본을 만든다(`src/img/products/`, 기록은 `src/_data/photos.json`. 손으로 고치지 않음). 만든 사진은 꼭 눈으로 본다. 원본은 고치지 않는다.
+- **아직 없는 단추**: '대여 예약 신청'은 신청서 페이지가 생기면(`nav.json` 의 `flow`) 나오고, '구매하기'(카페24 로 넘기는 단추)는 D4 에서 카페24 상품 번호가 온 뒤에 만든다.
+- 검사: `npm test` = 데이터 틀(`check:data` = `scripts/check-products.mjs` 와 `check-seo.mjs`) → 빌드 → 글자와 링크(`scripts/check-site.mjs`) → 화면(`scripts/check-screens.mjs`. 390, 1440, 사이 폭, 글자 150%, 키보드, 접근성, 걸러 보기와 상세를 직접 눌러 봄) → 본보기 빌드의 글자. 통과한 것만 main 에. 페이지를 더하면 `check-screens.mjs` 의 `BUILDS` 의 `pages` 에도 더한다. 여는 날 점검은 `node scripts/check-products.mjs --open`.
+- 화면 검사는 빌드 둘을 본다: 진짜(`_site`)와 **본보기(`_site_sample`. `FORMAL_SAMPLE=1`. `src/_data/sample.json` 의 가짜 값으로 메뉴, 회사 정보, 옷의 값과 호수와 행사를 다 채운 모습. 올라가지 않음)**. 본보기 값은 한눈에 가짜로 보이게 적는다.
 - 화면 그림은 `npm run shots` → `docs/화면/`. 공통 그림과 아이콘은 `node scripts/make-brand-images.mjs`, 로고 글꼴은 `python3 scripts/make-logo-font.py`.
 
 ## 대화끼리 맞추기 (아드님이 대화 여러 개와 자동 작업을 함께 씀)

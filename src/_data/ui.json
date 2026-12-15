@@ -1,5 +1,5 @@
 {
-  "_note": "여러 화면에 되풀이되는 짧은 글(단추, 줄 이름, 화면 읽어 주는 기능이 읽는 이름). 글의 바탕은 docs/설계/문구초안.md 2번과 12번.",
+  "_note": "여러 화면에 되풀이되는 짧은 글(단추, 줄 이름, 화면 읽어 주는 기능이 읽는 이름). 글의 바탕은 docs/설계/문구초안.md 2번과 12번. 중괄호 자리는 틀과 스크립트가 값으로 바꿔 넣는다.",
   "skip": "본문 바로가기",
   "homeLabel": "마미키즈 포멀 홈",
   "menu": "메뉴",
@@ -26,5 +26,122 @@
     "body": "주소가 바뀌었거나 없어진 페이지예요.",
     "home": "처음으로",
     "see": "{name} 보기"
+  },
+  "crumb": "지나온 길",
+  "who": {
+    "girl": "여아",
+    "boy": "남아"
+  },
+  "use": {
+    "rent": "대여",
+    "buy": "구매",
+    "both": "대여와 구매"
+  },
+  "kc": {
+    "safety": "안전확인",
+    "supplier": "공급자적합성확인"
+  },
+  "why": {
+    "match": "함께 맞춰 입는 옷",
+    "shoes": "이 옷에 맞는 구두",
+    "acc": "함께 쓰는 소품"
+  },
+  "list": {
+    "heading": "옷 목록",
+    "filter": "걸러 보기",
+    "more": "조건 더 보기",
+    "morePicked": "조건 더 보기 (고른 것 {n})",
+    "count": "옷 {n}벌",
+    "clear": "조건 모두 지우기",
+    "chipRemove": "조건 지우기",
+    "groups": {
+      "who": "누가 입나요",
+      "size": "호수",
+      "color": "색",
+      "use": "대여, 구매",
+      "kind": "갈래",
+      "event": "행사"
+    },
+    "useOptions": {
+      "rent": "대여 되는 옷",
+      "buy": "구매 되는 옷"
+    },
+    "emptyTitle": "조건에 맞는 옷이 없어요",
+    "emptyBody": "조건을 하나씩 지워 보세요.",
+    "emptyBodyAsk": "조건을 하나씩 지워 보세요. 찾는 옷이 있으면 알려 주세요.",
+    "others": "다른 옷도 보기",
+    "storeTitle": "매장에서 입어 보기",
+    "askTitle": "물어보기",
+    "seeAll": "{name} 모두 보기"
+  },
+  "card": {
+    "rentPrice": "대여 {price}원",
+    "rentPriceFrom": "대여 {price}원부터",
+    "buyPrice": "구매 {price}원",
+    "sizeRange": "{min} ~ {max}"
+  },
+  "product": {
+    "eventsLabel": "입는 행사",
+    "color": "색",
+    "made": "국내 제작",
+    "photoAlt": "{name} {cut} 사진",
+    "photoAltColor": "{name} {color} {cut} 사진",
+    "prev": "앞 사진",
+    "next": "다음 사진",
+    "photoCount": "사진",
+    "thumb": "사진 {n} 보기",
+    "zoom": "크게 보기",
+    "zoomLabel": "사진 크게 보기",
+    "zoomTip": "사진을 누르면 두 배로 커져요.",
+    "close": "닫기",
+    "model": "사진 속 아이: 키 {height}cm, {size} 입음",
+    "modelHeight": "사진 속 아이: 키 {height}cm",
+    "priceUnit": "{price}원",
+    "priceFrom": "{price}원부터",
+    "sizePick": "호수를 골라 주세요",
+    "sizePicked": "고른 호수: {name}",
+    "sizeBuyOnly": "이 호수는 구매만 돼요.",
+    "sizeRentOnly": "이 호수는 대여만 해요.",
+    "sizeNone": "이 호수는 지금 없어요.",
+    "sizeBuyOnlyShort": "구매만 돼요",
+    "sizeRentOnlyShort": "대여만 해요",
+    "sizeNoneShort": "지금 없어요",
+    "sizeHelp": "호수를 모르겠으면",
+    "sizeHelpBody": "호수를 고르지 않고 신청해도 돼요. 신청서에 아이 키와 몸무게를 적어 주세요. 호수를 함께 봐 드려요.",
+    "apply": "대여 예약 신청",
+    "tryOn": "매장에서 입어 보기",
+    "share": "이 옷 주소 보내기",
+    "shareLabel": "주소 보내기",
+    "shareOk": "주소를 복사했어요. 카카오톡에 붙여 넣어 보내 보세요.",
+    "shareNo": "주소를 복사하지 못했어요. 주소 칸의 주소를 길게 눌러 복사해 주세요.",
+    "buybar": "신청과 구매",
+    "partsTitle": "들어 있는 것과 들어 있지 않은 것",
+    "partsIn": "들어 있는 것",
+    "partsOut": "들어 있지 않은 것",
+    "partsOutBody": "사진에 함께 나온 {things} 들어 있지 않아요.",
+    "dateTitle": "빌리는 날짜",
+    "dateBody": "행사일을 적어 주시면 그날 빌릴 수 있는지 확인해 드려요.",
+    "rulesTitle": "알아 둘 것",
+    "rentRules": "대여할 때 알아 둘 것",
+    "buyRules": "구매할 때 알아 둘 것",
+    "buyRule7": "받은 날부터 7일 안에 교환과 환불을 신청할 수 있어요.",
+    "rentalAll": "대여 안내 모두 보기",
+    "termsSee": "이용약관 보기",
+    "specTitle": "옷 정보",
+    "spec": {
+      "color": "색",
+      "material": "소재",
+      "measures": "치수",
+      "age": "입는 나이",
+      "maker": "제조자",
+      "importer": "수입자",
+      "madeIn": "제조국",
+      "madeYm": "제조 연월",
+      "care": "세탁 방법",
+      "kc": "KC 인증",
+      "warnings": "주의할 점"
+    },
+    "soon": "지금은 준비 중인 옷이에요.",
+    "similar": "비슷한 옷 보기"
   }
 }

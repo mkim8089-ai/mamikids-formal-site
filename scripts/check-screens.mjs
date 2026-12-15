@@ -12,11 +12,14 @@ import { readFileSync, existsSync, statSync, mkdirSync } from "node:fs";
 import { join, extname } from "node:path";
 
 const SHOTS = process.argv.includes("--shots");
-const PAGES = ["/", "/404.html"]; // 페이지가 늘면 여기에 더한다
+// 페이지가 늘면 여기에 더한다. 옷 화면은 모양이 다른 것을 고루 본다:
+// 진짜: 옷 11벌의 목록, 5벌의 목록, 사진 여러 장인 상세, 한 장뿐인 상세(값이 다 빈 옷)
+// 본보기: 행사 페이지, 걸러 보기 묶음이 많은 목록, 옷이 한 벌뿐인 목록, 값이 다 찬 상세, 대여만 하는 옷, 준비 중인 옷
 const BUILDS = [
-  { name: "진짜", dir: "_site", sample: false },
-  { name: "본보기", dir: "_site_sample", sample: true },
+  { name: "진짜", dir: "_site", sample: false, pages: ["/", "/404.html", "/dress/", "/suit/", "/p/d01/", "/p/s02/"] },
+  { name: "본보기", dir: "_site_sample", sample: true, pages: ["/", "/404.html", "/dol/", "/dress/", "/shoes/", "/p/d08/", "/p/d02/", "/p/d11/"] },
 ];
+const shotName = (url) => (url === "/" ? "홈" : url.startsWith("/p/") ? "상세_" + url.split("/")[2] : url === "/404.html" ? "404html" : "목록_" + url.replace(/\//g, ""));
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".ico": "image/x-icon", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8" };
 
 if (!existsSync("_site")) { console.error("_site 폴더가 없어요. 먼저 npm run build 를 실행하세요."); process.exit(1); }
@@ -47,7 +50,8 @@ const basic = () => {
     small: [...document.querySelectorAll("a,button,summary,input,select,textarea")].filter(vis).filter((el) => !el.classList.contains("skip")).map((el) => { const b = el.getBoundingClientRect(); return { t: el.textContent.trim().slice(0, 14), w: Math.round(b.width), h: Math.round(b.height) }; }).filter((x) => x.h < 44 || x.w < 44),
     over: [...document.querySelectorAll("h1,h2,h3,p,a,span,li,button,th,td,dt,dd")].filter(vis).filter((el) => !el.classList.contains("vh")).filter((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== "inline").map((el) => el.textContent.trim().slice(0, 16)),
     out: [...document.querySelectorAll("body *")].filter(vis).filter((el) => !el.classList.contains("skip") && !el.closest(".vh")).filter((el) => { const b = el.getBoundingClientRect(); return b.right > cw + 1 || b.left < -1; }).map((el) => el.tagName + "." + el.className).slice(0, 4),
-    broken: [...document.images].filter((i) => !(i.complete && i.naturalWidth > 0)).map((i) => i.getAttribute("src")),
+    // 화면에 나와 있는 그림만 본다(넘기기 전의 사진은 보일 때 받는다)
+    broken: [...document.images].filter(vis).filter((i) => !(i.complete && i.naturalWidth > 0)).map((i) => i.getAttribute("src")),
     gold: [...document.querySelectorAll("body *")].filter(vis).filter((el) => [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()) && /217, 162, 27/.test(getComputedStyle(el).color)).length,
   };
 };
@@ -72,7 +76,8 @@ for (const build of BUILDS) {
     return { page, failed };
   };
 
-  for (const url of PAGES) {
+  for (const url of build.pages) {
+    const isProduct = url.startsWith("/p/");
     const tag = `[${build.name} ${url}]`;
     console.log(`${tag}`);
 
@@ -95,15 +100,16 @@ for (const build of BUILDS) {
       say(axe.violations.length === 0, `${tag} 폭 ${w}: 접근성(axe) 걸린 것 없음 ${axe.violations.map((v) => v.id + "(" + v.nodes.length + ")").join(", ")}`);
       const bar = await page.evaluate(() => { const b = document.querySelector(".bar"); return b ? getComputedStyle(b).display !== "none" : false; });
       const menuBtn = await page.evaluate(() => { const b = document.querySelector(".menu-btn"); return b ? getComputedStyle(b).display !== "none" : false; });
-      if (build.sample) say(w < 960 ? bar && menuBtn : !bar && !menuBtn, `${tag} 폭 ${w}: 아래 띠와 메뉴 단추가 휴대폰에만 있음 (띠 ${bar}, 단추 ${menuBtn})`);
-      else say(!bar && !menuBtn, `${tag} 폭 ${w}: 번호와 페이지가 없는 지금은 아래 띠와 메뉴 단추가 없음`);
+      // 메뉴 단추는 휴대폰에만. 아래 띠는 번호와 안내 페이지가 있을 때(본보기) 휴대폰에만, 옷 상세에서는 없음(대신 신청 단추가 붙는다)
+      say(menuBtn === (w < 960), `${tag} 폭 ${w}: 메뉴 단추가 휴대폰에만 있음 (${menuBtn})`);
+      say(bar === (build.sample && w < 960 && !isProduct), `${tag} 폭 ${w}: 아래 띠가 있어야 할 때만 있음 (${bar})`);
       if (bar) {
         const covered = await page.evaluate(() => { window.scrollTo(0, document.body.scrollHeight); const last = document.querySelector(".foot .wrap").lastElementChild.getBoundingClientRect(); const b = document.querySelector(".bar").getBoundingClientRect(); return last.bottom > b.top + 1; });
         say(!covered, `${tag} 폭 ${w}: 맨 아래 글이 아래 띠에 가리지 않음`);
       }
       if (SHOTS) {
         mkdirSync("docs/화면", { recursive: true });
-        const nm = url === "/" ? "홈" : url.replace(/\W+/g, "");
+        const nm = shotName(url);
         await page.evaluate(() => window.scrollTo(0, 0));
         await page.screenshot({ path: `docs/화면/${nm}_${w}_${build.sample ? "본보기값" : "지금"}.jpg`, type: "jpeg", quality: 78, fullPage: true });
       }
@@ -133,7 +139,7 @@ for (const build of BUILDS) {
       const { page } = await open(url, w, w < 800 ? 844 : 900);
       const want = await page.evaluate(() => {
         const vis = (el) => { const s = getComputedStyle(el); const b = el.getBoundingClientRect(); return s.display !== "none" && s.visibility !== "hidden" && b.width > 0 && b.height > 0; };
-        const els = [...document.querySelectorAll("a[href],button,summary,input,select,textarea")].filter((el) => !el.disabled && (vis(el) || el.classList.contains("skip"))).filter((el) => el.tagName === "SUMMARY" || !el.closest("details:not([open])"));
+        const els = [...document.querySelectorAll("a[href],button,summary,input,select,textarea")].filter((el) => !el.disabled && (vis(el) || el.classList.contains("skip"))).filter((el) => el.tagName === "SUMMARY" || !el.closest("details:not([open])")).filter((el) => !el.closest(".buybar")); // 붙어 따라오는 단추는 화면을 내리는 동안 나왔다 들어갔다 해서 세지 않는다(본문에 같은 단추가 있다)
         els.forEach((el, i) => { el.dataset.k = i; });
         return els.length;
       });
@@ -163,7 +169,7 @@ for (const build of BUILDS) {
       say(seen.size === want, `${tag} 폭 ${w}, 키보드: Tab 만으로 누를 수 있는 곳 ${want}곳에 모두 닿음 (${seen.size})`);
       say(noRing.length === 0, `${tag} 폭 ${w}, 키보드: 닿은 곳마다 초점 표시가 있고 바탕과의 대비가 3 을 넘음 ${noRing.slice(0, 4).join(" | ")}`);
       say(covered.length === 0, `${tag} 폭 ${w}, 키보드: 초점이 아래 띠에 가리거나 화면 밖에 있지 않음 ${covered.slice(0, 5).join(" | ")}`);
-      if (w === 390 && build.sample) {
+      if (w === 390) {
         await page.evaluate(() => window.scrollTo(0, 0));
         await page.focus(".menu-btn"); await page.keyboard.press("Enter");
         const opened = await page.evaluate(() => !document.getElementById("panel").hidden && document.querySelector(".menu-btn").getAttribute("aria-expanded") === "true");
@@ -173,7 +179,7 @@ for (const build of BUILDS) {
         const inPanel = await page.evaluate(() => !!document.activeElement.closest("#panel"));
         say(opened && inPanel && quickHidden, `${tag} 폭 390, 키보드: 메뉴 단추를 Enter 로 펼치면 옷 칸 줄이 숨고 다음 Tab 이 메뉴 안으로 들어감 (${opened}, ${inPanel}, ${quickHidden})`);
         say(r.small.length === 0 && r.scroll <= 0, `${tag} 폭 390: 펼친 메뉴에 작은 단추와 가로 스크롤 없음 ${JSON.stringify(r.small.slice(0, 3))}`);
-        if (SHOTS && url === "/") await page.screenshot({ path: "docs/화면/홈_390_본보기값_메뉴펼침.jpg", type: "jpeg", quality: 78 });
+        if (SHOTS && url === "/" && build.sample) await page.screenshot({ path: "docs/화면/홈_390_본보기값_메뉴펼침.jpg", type: "jpeg", quality: 78 });
         await page.keyboard.press("Escape");
         const closed = await page.evaluate(() => document.getElementById("panel").hidden && document.activeElement.classList.contains("menu-btn"));
         say(closed, `${tag} 폭 390, 키보드: Esc 로 메뉴가 접히고 초점이 메뉴 단추로 돌아옴`);
@@ -194,6 +200,173 @@ for (const build of BUILDS) {
     say(s.skip && s.nosize === 0, `${tag} '본문 바로가기'가 본문에 닿고 그림마다 가로세로 값이 있음`);
     say(s.empty === 0, `${tag} 글이 없는 빈 칸이 없음 (${s.empty})`);
     await page.close();
+  }
+
+  // 6. 옷 목록의 걸러 보기: 스크립트가 직접 눌러 본다. 보이는 벌 수는 카드에 적힌 값으로 따로 센 수와 견준다.
+  for (const url of build.pages.filter((u) => !u.startsWith("/p/") && u !== "/" && u !== "/404.html")) {
+    const tag = `[${build.name} ${url} 걸러 보기]`;
+    for (const w of [390, 1440]) {
+      const { page, failed } = await open(url, w, w < 800 ? 844 : 900);
+      const info = await page.evaluate(() => ({ groups: [...document.querySelectorAll(".fgroup")].map((g) => ({ k: g.dataset.group, vs: [...g.querySelectorAll(".fbtn")].map((b) => b.dataset.v) })), cards: document.querySelectorAll(".list-cards > li").length }));
+      const shownCount = () => page.evaluate(() => [...document.querySelectorAll(".list-cards > li")].filter((li) => !li.hidden && li.getBoundingClientRect().height > 0).length);
+      const countText = () => page.textContent(".count").catch(() => "");
+      if (!info.groups.length) { say((await shownCount()) === info.cards && !(await page.$(".filter")), `${tag} 폭 ${w}: 고를 값이 없는 화면에는 걸러 보기가 없고 옷 ${info.cards}벌이 다 보임`); await page.close(); continue; }
+      say(info.groups.every((g) => g.vs.length > 1), `${tag} 폭 ${w}: 묶음마다 고를 값이 둘 넘게 있음 (${info.groups.map((g) => g.k + " " + g.vs.length).join(", ")})`);
+      say((await shownCount()) === info.cards && (await countText()).includes(String(info.cards)), `${tag} 폭 ${w}: 처음에는 옷 ${info.cards}벌이 다 보이고 벌 수가 적힘 (${await countText()})`);
+      // 묶음마다 첫 값을 차례로 고른다
+      const picked = {};
+      let okCount = true, okUrl = true;
+      for (const g of info.groups) {
+        const btn = page.locator(`.fgroup[data-group="${g.k}"] .fbtn[data-v="${g.vs[0]}"]`);
+        if (!(await btn.isVisible())) await page.click(".fmore-btn");
+        await btn.click();
+        picked[g.k] = g.vs[0];
+        const expect = await page.evaluate((p) => [...document.querySelectorAll(".list-cards > li")].filter((li) => Object.entries(p).every(([k, v]) => (li.getAttribute("data-" + k) || "").split(" ").includes(v))).length, picked);
+        const got = await shownCount();
+        if (got !== expect || !(await countText()).includes(String(expect))) okCount = false;
+        const q = new URL(page.url()).searchParams;
+        if (!Object.entries(picked).every(([k, v]) => q.get(k) === v)) okUrl = false;
+        const emptyShown = await page.evaluate(() => !document.querySelector(".empty").hidden);
+        if (emptyShown !== (expect === 0)) okCount = false;
+      }
+      const chips = await page.locator(".chip").count();
+      say(okCount, `${tag} 폭 ${w}: 조건을 하나씩 더할 때마다 보이는 벌 수가 카드의 값으로 센 수와 같고, 0벌이면 안내가 나옴`);
+      say(okUrl, `${tag} 폭 ${w}: 고른 조건이 주소의 물음표 뒤에 적힘 (${new URL(page.url()).search})`);
+      say(chips === info.groups.length, `${tag} 폭 ${w}: 고른 조건마다 딱지가 있음 (${chips})`);
+      const r = await page.evaluate(basic);
+      say(r.scroll <= 0 && r.small.length === 0 && r.out.length === 0, `${tag} 폭 ${w}: 걸러 본 화면에 가로 스크롤, 작은 단추, 화면 밖으로 나간 것 없음 ${JSON.stringify(r.small.slice(0, 3))} ${r.out.join(" | ")}`);
+      const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]).analyze();
+      say(axe.violations.length === 0, `${tag} 폭 ${w}: 걸러 본 화면의 접근성(axe) ${axe.violations.map((v) => v.id + "(" + v.nodes.length + ")").join(", ")}`);
+      if (SHOTS && w === 390) await page.screenshot({ path: `docs/화면/${shotName(url)}_390_${build.sample ? "본보기값" : "지금"}_걸러본모습.jpg`, type: "jpeg", quality: 78, fullPage: true });
+      // 조건이 적힌 주소로 바로 열기
+      const deep = page.url();
+      const before = await shownCount();
+      const p2 = await open(new URL(deep).pathname + new URL(deep).search, w, 844);
+      const again = await p2.page.evaluate(() => [...document.querySelectorAll(".list-cards > li")].filter((li) => !li.hidden).length);
+      const pressed = await p2.page.locator('.fbtn[aria-pressed="true"]').count();
+      say(again === before && pressed === info.groups.length, `${tag} 폭 ${w}: 조건이 적힌 주소로 바로 열어도 걸러진 채로 열림 (${again}벌, 누른 단추 ${pressed})`);
+      await p2.page.close();
+      // 딱지 하나 지우기, 모두 지우기
+      await page.locator(".chip").first().click();
+      say((await page.locator(".chip").count()) === info.groups.length - 1, `${tag} 폭 ${w}: 딱지를 누르면 그 조건만 지워짐`);
+      if (info.groups.length > 1) await page.click(".picked .clear");
+      say((await shownCount()) === info.cards && new URL(page.url()).search === "", `${tag} 폭 ${w}: 조건을 모두 지우면 옷이 다 보이고 주소의 물음표 뒤가 비워짐`);
+      // 맞는 옷이 없을 때: 서로 맞지 않는 조건 짝을 찾아 눌러 본다(있을 때만)
+      const none = await page.evaluate(() => {
+        const lis = [...document.querySelectorAll(".list-cards > li")], gs = [...document.querySelectorAll(".fgroup")];
+        for (let i = 0; i < gs.length; i++) for (let j = i + 1; j < gs.length; j++) for (const a of gs[i].querySelectorAll(".fbtn")) for (const b of gs[j].querySelectorAll(".fbtn")) {
+          const has = (li, g, v) => (li.getAttribute("data-" + g.dataset.group) || "").split(" ").includes(v.dataset.v);
+          if (!lis.some((li) => has(li, gs[i], a) && has(li, gs[j], b))) return [[gs[i].dataset.group, a.dataset.v], [gs[j].dataset.group, b.dataset.v]];
+        }
+        return null;
+      });
+      if (none) {
+        for (const [k, v] of none) { const b = page.locator(`.fgroup[data-group="${k}"] .fbtn[data-v="${v}"]`); if (!(await b.isVisible())) await page.click(".fmore-btn"); await b.click(); }
+        const e = await page.evaluate(() => ({ empty: !document.querySelector(".empty").hidden, list: document.querySelector(".list-cards").hidden }));
+        const r2 = await page.evaluate(basic);
+        say(e.empty && e.list && r2.small.length === 0 && r2.scroll <= 0, `${tag} 폭 ${w}: 맞는 옷이 없으면 빈 화면 대신 안내와 '조건 모두 지우기'가 나옴`);
+        if (SHOTS && w === 390) await page.screenshot({ path: `docs/화면/${shotName(url)}_390_${build.sample ? "본보기값" : "지금"}_맞는옷없음.jpg`, type: "jpeg", quality: 78 });
+        await page.click(".empty .clear-all");
+        say((await shownCount()) === info.cards, `${tag} 폭 ${w}: 안내의 '조건 모두 지우기'로 옷이 다시 다 보임`);
+      }
+      say(failed.length === 0, `${tag} 폭 ${w}: 누르는 동안 스크립트 오류 없음 ${failed.slice(0, 2).join(" | ")}`);
+      await page.close();
+    }
+  }
+
+  // 7. 옷 상세: 사진 넘기기, 크게 보기, 호수 고르기, 붙어 따라오는 단추, 값이 없는 칸이 빠졌는지
+  for (const url of build.pages.filter((u) => u.startsWith("/p/"))) {
+    const tag = `[${build.name} ${url} 상세]`;
+    for (const w of [390, 1440]) {
+      const { page, failed } = await open(url, w, w < 800 ? 844 : 900);
+      const d = await page.evaluate(() => ({
+        shots: document.querySelectorAll(".shot-list > li").length,
+        on: [...document.querySelectorAll(".shot-list > li")].filter((li) => li.getBoundingClientRect().height > 0).length,
+        thumbs: document.querySelectorAll(".thumbs button").length, nav: document.querySelectorAll(".shot-nav").length,
+        zoom: !!document.querySelector(".zoom-btn"), sizes: document.querySelectorAll(".sbtn").length,
+        rent: document.querySelectorAll("a.rent").length, buybar: !!document.querySelector(".buybar"),
+        emptyRows: [...document.querySelectorAll(".spec dd, .pd-price .row span, .pd-sec p, .pd-sec li, .model, .tone, .sum")].filter((el) => !el.textContent.trim()).length,
+      }));
+      say(d.on === 1, `${tag} 폭 ${w}: 사진이 한 장씩 보임 (${d.on} / ${d.shots})`);
+      say(d.shots > 1 ? d.thumbs === d.shots && d.nav === 2 : d.thumbs === 0 && d.nav === 0, `${tag} 폭 ${w}: 사진이 한 장뿐이면 넘기는 단추와 작은 사진이 없고, 여러 장이면 다 있음`);
+      say(d.emptyRows === 0, `${tag} 폭 ${w}: 값이 없는 줄이 화면에 없음 (${d.emptyRows})`);
+      if (d.shots > 1) {
+        await page.click(".shot-nav.next");
+        const a = await page.evaluate(() => ({ idx: [...document.querySelectorAll(".shot-list > li")].findIndex((li) => li.classList.contains("on")), now: document.querySelector(".now").textContent, cur: [...document.querySelectorAll(".thumbs button")].findIndex((b) => b.getAttribute("aria-current") === "true") }));
+        await page.click(".shot-nav.prev"); await page.click(".shot-nav.prev");
+        const b = await page.evaluate(() => [...document.querySelectorAll(".shot-list > li")].findIndex((li) => li.classList.contains("on")));
+        await page.locator(".thumbs button").nth(1).click();
+        const c = await page.evaluate(() => [...document.querySelectorAll(".shot-list > li")].findIndex((li) => li.classList.contains("on")));
+        say(a.idx === 1 && a.now === "2" && a.cur === 1 && b === d.shots - 1 && c === 1, `${tag} 폭 ${w}: 다음, 앞, 작은 사진으로 사진이 바뀌고 '2 / ${d.shots}' 숫자와 작은 사진 표시가 따라감`);
+        await page.waitForFunction(() => { const i = document.querySelector(".shot-list > li.on img"); return i.complete; }, null, { timeout: 5000 }).catch(() => {});
+        const shotOk = await page.evaluate(() => { const i = document.querySelector(".shot-list > li.on img"); return i.complete && i.naturalWidth > 0; });
+        say(shotOk, `${tag} 폭 ${w}: 넘긴 사진이 깨지지 않음`);
+      }
+      if (d.zoom) {
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.click(".zoom-btn");
+        await page.waitForFunction(() => { const i = document.querySelector(".zoom img"); return i.complete && i.naturalWidth > 0; });
+        const z = await page.evaluate(() => ({ open: document.querySelector(".zoom").open, wide: document.querySelector(".zoom img").naturalWidth, focus: !!document.activeElement.closest(".zoom") }));
+        await page.click(".zoom img");
+        const big = await page.evaluate(() => document.querySelector(".zoom img").classList.contains("big"));
+        await page.keyboard.press("Escape");
+        const closed = await page.evaluate(() => !document.querySelector(".zoom").open);
+        say(z.open && z.wide >= 1500 && z.focus && big && closed, `${tag} 폭 ${w}: 크게 보기가 큰 사진(가로 ${z.wide})으로 열리고, 누르면 두 배, Esc 로 닫힘`);
+      }
+      if (d.sizes) {
+        const s = await page.evaluate(() => [...document.querySelectorAll(".sbtn")].map((b) => ({ v: b.dataset.v, rent: b.dataset.rent, off: b.getAttribute("aria-disabled") === "true" })));
+        const okSize = s.find((x) => !x.off && x.rent === "1");
+        if (okSize && d.rent) {
+          await page.click(`.sbtn[data-v="${okSize.v}"]`);
+          const hrefs = await page.evaluate(() => [...document.querySelectorAll("a.rent")].map((a) => a.getAttribute("href")));
+          say(hrefs.length > 0 && hrefs.every((h) => h.includes("size=" + okSize.v) && h.includes("item=")), `${tag} 폭 ${w}: 고른 호수가 신청 주소에 적힘 (${hrefs[0]})`);
+        }
+        const buyOnly = s.find((x) => !x.off && x.rent === "0");
+        if (buyOnly && d.rent) {
+          await page.click(`.sbtn[data-v="${buyOnly.v}"]`);
+          const st = await page.evaluate(() => ({ hidden: [...document.querySelectorAll("a.rent")].every((a) => a.hidden), note: document.querySelector(".size-note").textContent }));
+          say(st.hidden && st.note.length > 0, `${tag} 폭 ${w}: 대여가 안 되는 호수를 고르면 신청 단추가 빠지고 까닭이 글자로 나옴 (${st.note})`);
+          await page.click(`.sbtn[data-v="${buyOnly.v}"]`);
+        }
+        const off = s.find((x) => x.off);
+        if (off) {
+          await page.click(`.sbtn[data-v="${off.v}"]`, { force: true });
+          const st = await page.evaluate((v) => ({ pressed: document.querySelector(`.sbtn[data-v="${v}"]`).getAttribute("aria-pressed"), note: document.querySelector(".size-note").textContent }), off.v);
+          say(st.pressed === "false" && st.note.length > 0, `${tag} 폭 ${w}: 없는 호수는 골라지지 않고 까닭이 나옴 (${st.note})`);
+        }
+      }
+      if (d.buybar) {
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.waitForTimeout(150);
+        const top = await page.evaluate(() => { const b = document.querySelector(".buybar"); return { vis: !b.hidden && getComputedStyle(b).display !== "none", ctaIn: document.querySelector(".cta").getBoundingClientRect().top < innerHeight }; });
+        await page.evaluate(() => document.querySelector(".cta").scrollIntoView({ block: "center" }));
+        await page.waitForTimeout(150);
+        const mid = await page.evaluate(() => { const b = document.querySelector(".buybar"); return !b.hidden && getComputedStyle(b).display !== "none"; });
+        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+        await page.waitForTimeout(150);
+        const end = await page.evaluate(() => { const b = document.querySelector(".buybar"); const vis = !b.hidden && getComputedStyle(b).display !== "none"; const last = document.querySelector(".foot .wrap").lastElementChild.getBoundingClientRect(); return { vis, covered: vis && last.bottom > b.getBoundingClientRect().top + 1 }; });
+        if (w < 960) say(top.vis === !top.ctaIn && !mid && end.vis && !end.covered, `${tag} 폭 ${w}: 본문의 단추가 화면 밖일 때만 신청 단추가 아래에 붙고, 맨 아래 글을 가리지 않음 (${top.vis}, ${mid}, ${end.vis}, ${end.covered})`);
+        else say(!top.vis && !end.vis, `${tag} 폭 ${w}: 넓은 화면에는 붙어 따라오는 단추가 없음`);
+      }
+      say(failed.length === 0, `${tag} 폭 ${w}: 누르는 동안 스크립트 오류나 못 받은 파일 없음 ${failed.slice(0, 2).join(" | ")}`);
+      await page.close();
+    }
+  }
+
+  // 8. 스크립트가 꺼져 있어도 옷과 사진이 다 보이는지
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+    const page = await context.newPage();
+    const listUrl = build.pages.find((u) => u === "/dress/"), pdUrl = build.pages.find((u) => u.startsWith("/p/"));
+    await page.goto(base + listUrl);
+    const cards = await page.locator(".list-cards > li:visible").count();
+    const filterShown = await page.locator(".filter").isVisible().catch(() => false);
+    await page.goto(base + pdUrl);
+    const shots = await page.locator(".shot-list > li:visible").count();
+    const total = await page.locator(".shot-list > li").count();
+    const jsOnly = await page.locator("[data-js]:visible").count();
+    say(cards > 0 && !filterShown && shots === total && jsOnly === 0, `[${build.name}] 스크립트가 꺼져 있어도 옷 ${cards}벌과 사진 ${shots}장이 다 보이고, 눌러도 안 되는 단추는 숨음 (${filterShown}, ${jsOnly})`);
+    await context.close();
   }
 
   // 없는 주소로 들어오면 안내 페이지가 나오는지

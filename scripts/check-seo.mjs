@@ -1,10 +1,8 @@
-// 검색 준비 초안(seo.json)을 시험하는 검사. 만들기(D) 때 scripts/check-site.mjs 에 합친다.
-// 쓰는 법(저장소 맨 위 폴더에서): node docs/설계/데이터초안/check-seo.mjs [--show]
+// 검색 결과에 뜨는 제목과 설명(src/_data/seo.json)의 글자 수와 겹침을 보는 검사(검색준비.md 10번). 빌드한 화면의 것은 check-site.mjs 가 한 번 더 본다.
+// 쓰는 법(저장소 맨 위 폴더에서): node scripts/check-seo.mjs [--show]
 import { readFileSync } from "node:fs";
-import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
-const here = dirname(fileURLToPath(import.meta.url));
-const read = (f) => JSON.parse(readFileSync(join(here, f), "utf8"));
+import { join } from "node:path";
+const read = (f) => JSON.parse(readFileSync(join("src/_data", f), "utf8"));
 const seo = read("seo.json");
 const kinds = read("kinds.json");
 const show = process.argv.includes("--show");
@@ -38,7 +36,7 @@ for (const p of seo.pages) {
     check(p.useWord ? `${p.key}(${u})` : p.key, title, desc, p);
   }
   for (const a of p.titleAlt || []) check(`${p.key}(${a.when})`, a.title, p.description, p);
-  for (const a of p.descriptionAlt || []) check(`${p.key}(${a.when})`, p.title, a.description, p);
+  for (const a of p.descriptionAlt || []) check(`${p.key}(${a.when})`, tidy(p.title.replace("{use}", "")), a.description, p);
   if (!p.index && p.sitemap) errors.push(`${p.key}: 검색에서 뺀 페이지가 사이트맵에 있음`);
 }
 // 같은 제목이나 설명이 두 페이지에 쓰이면 안 됨(쓰임 갈래가 같은 것끼리 견줌)
@@ -56,7 +54,7 @@ const kindName = new Map(kinds.map((k) => [k.key, k.name]));
 const P = seo.product;
 let products = 0;
 for (const c of ["dress", "suit", "shoes"]) {
-  for (const p of read(`products-${c}.json`)) {
+  for (const p of read(`products/${c}.json`)) {
     products++;
     const use = p.rent.on && p.buy.on ? "both" : p.rent.on ? "rent" : p.buy.on ? "buy" : "none";
     const title = tidy(P.title.replace("{name}", p.name).replace("{use}", USE[use]));

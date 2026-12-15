@@ -1,21 +1,27 @@
-// 데이터 틀 초안(docs/설계/데이터틀.md)을 시험하는 검사. 만들기(D) 때 scripts/check-products.mjs 의 바탕이 된다.
+// 옷 데이터(src/_data/products/*.json)의 틀 검사(docs/설계/데이터틀.md 5번). B3 의 check-draft.mjs 를 옮긴 것.
 // 쓰는 법(저장소 맨 위 폴더에서):
-//   node docs/설계/데이터초안/check-draft.mjs          틀 검사(늘 통과해야 함)와 메뉴가 서는지 셈
-//   node docs/설계/데이터초안/check-draft.mjs --open   여는 날 점검(가족이 줘야 하는 값이 비어 있으면 걸림)
+//   node scripts/check-products.mjs          틀 검사(늘 통과해야 함)와 메뉴가 서는지 셈. 진짜 데이터와 본보기 값을 덮어쓴 데이터를 둘 다 본다
+//   node scripts/check-products.mjs --open   여는 날 점검(가족이 줘야 하는 값이 비어 있으면 걸림. 진짜 데이터만)
+// 사진 사본(src/img/products, src/_data/photos.json)이 데이터와 맞는지도 본다: 사본이 없거나 원본이 바뀌었으면 npm run images 를 다시 돌린다.
 import { readFileSync, existsSync } from "node:fs";
-import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
+import { join } from "node:path";
+import { loadProducts } from "../src/_lib/catalog.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const photoRoot = join(here, "../../../자료/상품사진");
-const read = (f) => JSON.parse(readFileSync(join(here, f), "utf8"));
+const photoRoot = "자료/상품사진";
+const read = (f) => JSON.parse(readFileSync(join("src/_data", f), "utf8"));
 const openDay = process.argv.includes("--open");
+const photos = read("photos.json");
+let failed = false;
 
-const categories = read("categories.json");
+for (const sample of openDay ? [false] : [false, true]) {
+console.log(sample ? "\n[본보기 값을 덮어쓴 데이터]" : "[진짜 데이터]");
+const loaded = loadProducts(sample);
+const categories = loaded.categories;
 const kinds = read("kinds.json");
 const events = read("events.json");
 const tones = read("tones.json");
-const sizeTable = read("sizes.json");
+const sizeTable = loaded.sizes;
 const kindByKey = new Map(kinds.map((k) => [k.key, k]));
 const eventKeys = new Set(events.map((e) => e.key));
 const toneKeys = new Set(tones.map((t) => t.key));
@@ -23,7 +29,7 @@ const sizeKeys = new Set(sizeTable.map((s) => s.key));
 
 const errors = []; // 틀 검사: 하나라도 있으면 main 에 못 올림
 const todo = [];   // 여는 날 점검: 가족이 줘야 하는 값
-const KEYS = ["id", "name", "draft", "kind", "who", "events", "summary", "addedOn", "status", "colors", "sizes", "rent", "buy", "parts", "goesWith", "source", "info", "kc"];
+const KEYS = ["id", "name", "draft", "kind", "who", "events", "summary", "addedOn", "status", "colors", "sizes", "rent", "buy", "parts", "notIncluded", "goesWith", "source", "info", "kc"];
 const ID_RE = /^[dsa]\d{2,3}$/;
 const PREFIX = { dress: "d", suit: "s", shoes: "a" };
 const CUTS = new Set(["full", "knee", "half", "pair", "back", "detail", "flat"]);
@@ -31,7 +37,7 @@ const ids = new Map();
 const all = [];
 
 for (const c of categories) {
-  const list = read(`products-${c.key}.json`);
+  const list = loaded.products.filter((x) => x.category === c.key).map(({ category, ...x }) => x);
   for (const p of list) {
     const at = `${c.key} ${p.id || "(id 없음)"}`;
     for (const k of KEYS) if (!(k in p)) errors.push(`${at}: '${k}' 칸이 없음`);
@@ -57,11 +63,27 @@ for (const c of categories) {
       if (!toneKeys.has(col.tone)) errors.push(`${at}: tones.json 에 없는 색 계열 '${col.tone}'`);
       for (const ph of col.photos || []) {
         photoCount++;
-        if (!existsSync(join(photoRoot, ph.file))) errors.push(`${at}: 사진 파일이 없음 ${ph.file}`);
+        if (!existsSync(join(photoRoot, ph.file))) { errors.push(`${at}: 사진 파일이 없음 ${ph.file}`); continue; }
+        // 줄인 사본: 있는지, 원본이 바뀌지 않았는지
+        const m = photos.files[ph.file];
+        if (!m) errors.push(`${at}: 사진 사본이 없음 ${ph.file} (npm run images)`);
+        else {
+          if (m.sha1 !== createHash("sha1").update(readFileSync(join(photoRoot, ph.file))).digest("hex").slice(0, 16)) errors.push(`${at}: 원본이 바뀌었는데 사본이 옛것 ${ph.file} (npm run images)`);
+          for (const w of m.widths) if (!existsSync(`src/img/products/${m.slug}-${w}.webp`)) errors.push(`${at}: 사본 파일이 없음 ${m.slug}-${w}.webp`);
+        }
+        if (ph.card) {
+          const cm = photos.cards[p.id];
+          if (!cm || cm.w !== ph.card.w || cm.h !== ph.card.h) errors.push(`${at}: 카드용 자른 사본이 없거나 옛것 (npm run images)`);
+          else for (const w of cm.widths) if (!existsSync(`src/img/products/${cm.slug}-card-${p.id}-${w}.webp`)) errors.push(`${at}: 카드용 사본 파일이 없음`);
+          if (Math.abs(ph.card.w / ph.card.h - 0.8) > 0.01) errors.push(`${at}: 카드용으로 자를 자리는 가로세로 4:5`);
+        }
         if (!CUTS.has(ph.cut)) errors.push(`${at}: 모르는 컷 '${ph.cut}'`);
       }
     }
-    if (p.status === "show" && photoCount === 0) errors.push(`${at}: 보이는 옷인데 사진이 없음`);
+    if (p.status !== "hide" && photoCount === 0) errors.push(`${at}: 보이는 옷인데 사진이 없음`);
+    if (p.status !== "hide" && !photos.og[p.id]) errors.push(`${at}: 주소를 보냈을 때 뜨는 그림이 없음 (npm run images)`);
+    if (!Array.isArray(p.notIncluded)) errors.push(`${at}: notIncluded 는 목록`);
+    for (const d of p.draft || []) if (!KEYS.includes(d)) errors.push(`${at}: draft 에 틀에 없는 칸 '${d}'`);
     for (const s of p.sizes || []) {
       if (!sizeKeys.has(s.size)) errors.push(`${at}: sizes.json 에 없는 호수 '${s.size}'`);
       if (s.kc && !["safety", "supplier"].includes(s.kc.grade)) errors.push(`${at} ${s.size}: KC 등급은 safety, supplier 가운데 하나`);
@@ -100,7 +122,7 @@ for (const c of categories) {
 for (const p of all) for (const g of p.goesWith) if (!ids.has(g.id)) errors.push(`${p.id}: 함께 입는 옷 '${g.id}' 가 없음`);
 
 // 메뉴가 서는지: 보이는 옷이 한 벌이라도 있는 칸만
-const shown = all.filter((p) => p.status !== "hide");
+const shown = all.filter((p) => p.status === "show"); // 메뉴와 목록에는 지금 보여 줄 수 있는 옷만('soon' 은 상세만 남음)
 console.log(`옷 ${all.length}벌 (보이는 것 ${shown.length}벌), 사진 ${new Set(all.flatMap((p) => p.colors.flatMap((c) => c.photos.map((ph) => ph.file)))).size}장`);
 for (const e of events.filter((e) => e.page)) {
   const n = shown.filter((p) => p.events.includes(e.key)).length;
@@ -114,10 +136,12 @@ for (const c of categories) {
 const filters = { who: new Set(shown.map((p) => p.who)), color: new Set(shown.flatMap((p) => p.colors.map((c) => c.tone))) };
 console.log(`  걸러 보기에 나올 값: 누가 ${[...filters.who].join(", ")} / 색 계열 ${[...filters.color].join(", ")}`);
 
-if (errors.length) { console.log(`\n틀 검사 실패 ${errors.length}건`); for (const e of errors) console.log("  - " + e); process.exit(1); }
-console.log("\n틀 검사 통과");
+if (errors.length) { console.log(`틀 검사 실패 ${errors.length}건`); for (const e of errors) console.log("  - " + e); failed = true; }
+else console.log("틀 검사 통과");
 if (openDay) {
   console.log(`\n여는 날 점검: 값이 모자란 옷 ${todo.length}벌`);
   for (const t of todo) console.log("  - " + t);
   if (todo.length) process.exit(2);
 }
+}
+process.exit(failed ? 1 : 0);

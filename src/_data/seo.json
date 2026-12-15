@@ -1,0 +1,252 @@
+{
+  "_note": "검색 결과에 뜨는 제목과 설명(docs/설계/검색준비.md, B8 초안. 2026-12-15 D2 에 docs/설계/데이터초안/ 에서 옮김). 틀은 이 값을 읽기만 한다. {use} 는 그 화면의 옷이 대여와 구매 가운데 무엇이 되는지에 따라 '대여와 구매', '대여', '구매', 빈칸으로 바뀐다. when 은 그 글을 쓰는 조건이다(src/_data/v.js 와 src/_lib/catalog.js 가 고른다). site 칸은 초안 때의 것이고 진짜 값은 site.json 에 있다.",
+  "site": {
+    "name": "마미키즈 포멀",
+    "nameEn": "mamikids formal",
+    "url": "https://www.mamikidsformal.com",
+    "titleSep": " | ",
+    "indexable": false,
+    "verification": {
+      "naver": null,
+      "google": null
+    },
+    "ogImage": {
+      "width": 1200,
+      "height": 630,
+      "product": {
+        "width": 800,
+        "height": 400
+      }
+    }
+  },
+  "pages": [
+    {
+      "key": "home",
+      "url": "/",
+      "index": true,
+      "brandFirst": true,
+      "title": "아이 정장, 드레스, 돌복 대여와 구매",
+      "titleAlt": [
+        {
+          "when": "돌복 메뉴가 서지 않았을 때",
+          "title": "아이 정장, 드레스 대여와 구매"
+        }
+      ],
+      "description": "아이 정장과 드레스, 돌복을 빌려 입거나 살 수 있는 마미키즈 포멀이에요. 돌잔치, 화동, 연주회에 입을 옷을 사진으로 보고 대여 예약을 신청하세요.",
+      "descriptionAlt": [
+        {
+          "when": "행사 메뉴가 하나도 서지 않았을 때",
+          "description": "아이 정장과 드레스를 빌려 입거나 살 수 있는 마미키즈 포멀이에요. 옷을 사진으로 보고 마음에 드는 옷의 대여 예약을 신청하세요."
+        },
+        {
+          "when": "매장이 문을 연 뒤(정할 것 41)",
+          "description": "아이 정장과 드레스, 돌복을 빌려 입거나 살 수 있는 마미키즈 포멀이에요. 옷을 사진으로 보고 대여 예약을 신청하거나 하남 미사 매장에서 입어 보세요."
+        }
+      ]
+    },
+    {
+      "key": "dol",
+      "url": "/dol/",
+      "index": true,
+      "useWord": true,
+      "title": "아기 돌복 {use}",
+      "description": "돌잔치와 돌 촬영, 돌스냅에 입힐 아기 돌 정장과 돌 드레스예요. 남아, 여아 옷을 호수별로 보고 고르세요."
+    },
+    {
+      "key": "hwadong",
+      "url": "/hwadong/",
+      "index": true,
+      "useWord": true,
+      "title": "화동 드레스와 정장 {use}",
+      "description": "결혼식 화동이 입을 드레스와 정장이에요. 여아 화동 드레스와 남아 화동 정장을 사진으로 보고 행사일에 맞춰 고르세요."
+    },
+    {
+      "key": "concert",
+      "url": "/concert/",
+      "index": true,
+      "useWord": true,
+      "title": "연주회, 콩쿨 드레스와 정장 {use}",
+      "description": "피아노 연주회와 콩쿨(콩쿠르) 무대에 입을 어린이 드레스와 정장이에요. 초등학생이 입는 호수를 보고 고르세요."
+    },
+    {
+      "key": "dress",
+      "url": "/dress/",
+      "index": true,
+      "useWord": true,
+      "title": "여아 드레스 {use}",
+      "description": "여자아이 원피스 드레스와 가디건, 스커트 투피스 세트를 한곳에 모았어요. 색과 호수로 걸러 보고 마음에 드는 옷을 고르세요.",
+      "descriptionAlt": [
+        {
+          "when": "호수 표가 오기 전(sizes.json 이 비어 있을 때)",
+          "description": "여자아이 원피스 드레스와 가디건, 스커트 투피스 세트를 한곳에 모았어요. 갈래와 색으로 걸러 보고 마음에 드는 옷을 고르세요."
+        }
+      ]
+    },
+    {
+      "key": "suit",
+      "url": "/suit/",
+      "index": true,
+      "useWord": true,
+      "title": "남아 정장 {use}",
+      "description": "아기부터 어린이까지 입는 남자아이 정장, 수트, 턱시도예요. 호수로 걸러 보고 행사에 맞는 옷을 고르세요.",
+      "descriptionAlt": [
+        {
+          "when": "호수 표가 오기 전(sizes.json 이 비어 있을 때)",
+          "description": "남자아이 정장을 한곳에 모았어요. 사진으로 보고 행사에 맞는 옷을 고르세요."
+        }
+      ]
+    },
+    {
+      "key": "shoes",
+      "url": "/shoes/",
+      "index": true,
+      "title": "아이 구두와 소품",
+      "description": "드레스와 정장에 맞춰 신는 아이 구두와 머리 장식, 보타이예요. 구두는 치수로 걸러 볼 수 있어요."
+    },
+    {
+      "key": "apply",
+      "url": "/apply/",
+      "index": false,
+      "title": "대여 예약 신청",
+      "description": "입을 옷과 행사일을 적어 대여 예약을 신청하는 화면이에요. 빌릴 수 있는지 확인하고 연락드려요."
+    },
+    {
+      "key": "apply-done",
+      "url": "/apply/done/",
+      "index": false,
+      "title": "신청을 받았어요",
+      "description": "대여 예약 신청을 받았어요. 아직 예약이 확정된 것은 아니에요."
+    },
+    {
+      "key": "rental",
+      "url": "/rental/",
+      "index": true,
+      "title": "아이 드레스, 정장 대여 안내",
+      "description": "예약 신청부터 옷을 받고 돌려주기까지, 대여(렌탈)가 어떻게 이루어지는지 차례대로 적었어요. 사이즈가 안 맞을 때와 취소할 때의 안내도 있어요."
+    },
+    {
+      "key": "rental-after",
+      "url": "/rental/after/",
+      "index": false,
+      "title": "대여 예약을 신청한 뒤",
+      "description": "대여 예약을 신청한 뒤의 순서와 결제, 취소하거나 바꾸는 방법이에요."
+    },
+    {
+      "key": "rental-received",
+      "url": "/rental/received/",
+      "index": true,
+      "title": "대여한 옷을 받았을 때",
+      "description": "대여한 옷을 받으면 먼저 입혀 보세요. 안 맞거나 흠이 있을 때 연락하는 곳과 보관하는 방법이에요."
+    },
+    {
+      "key": "rental-return",
+      "url": "/rental/return/",
+      "index": true,
+      "title": "대여한 옷을 돌려줄 때",
+      "description": "대여한 옷을 돌려주는 방법이에요. 세탁하지 않고 그대로 담아 보내는 순서를 그림과 함께 적었어요."
+    },
+    {
+      "key": "size",
+      "url": "/size/",
+      "index": true,
+      "title": "아이 정장, 드레스 사이즈 안내",
+      "description": "호수마다 맞는 키와 몸무게, 치수 재는 방법, 돌 아기 호수 고르는 방법이에요. 헷갈리면 키와 몸무게를 알려 주세요."
+    },
+    {
+      "key": "faq",
+      "url": "/faq/",
+      "index": true,
+      "title": "자주 묻는 질문",
+      "description": "대여와 사이즈, 결제, 옷을 받고 돌려주는 일, 교환과 환불, 매장 피팅에 대해 자주 묻는 질문을 모았어요."
+    },
+    {
+      "key": "store",
+      "url": "/store/",
+      "index": true,
+      "title": "하남 미사 매장 피팅 예약",
+      "description": "하남 미사 매장에서 아이 정장과 드레스, 돌복을 입어 보고 고를 수 있어요. 피팅 예약 방법과 오시는 길을 적었어요."
+    },
+    {
+      "key": "about",
+      "url": "/about/",
+      "index": true,
+      "title": "브랜드 이야기",
+      "description": null,
+      "descriptionNote": "대표의 글이 온 뒤 그 글의 첫 문장으로 씀(문구초안 10번). 글이 없으면 페이지가 서지 않음."
+    },
+    {
+      "key": "terms",
+      "url": "/terms/",
+      "index": true,
+      "title": "이용약관",
+      "description": "마미키즈 포멀 홈페이지를 이용할 때의 약속을 적은 이용약관이에요. 구매와 교환, 환불에 대한 내용이 들어 있어요."
+    },
+    {
+      "key": "rental-terms",
+      "url": "/rental-terms/",
+      "index": true,
+      "title": "대여 약관",
+      "description": "마미키즈 포멀에서 옷을 빌릴 때의 약관이에요. 대여 기간과 취소, 반납, 변상에 대한 약속을 적었어요."
+    },
+    {
+      "key": "privacy",
+      "url": "/privacy/",
+      "index": true,
+      "title": "개인정보처리방침",
+      "description": "마미키즈 포멀이 받는 개인정보와 쓰는 곳, 보관하는 기간을 적은 개인정보처리방침이에요."
+    },
+    {
+      "key": "404",
+      "url": "/404.html",
+      "index": false,
+      "title": "찾는 페이지가 없어요",
+      "description": "주소가 바뀌었거나 없는 페이지예요."
+    }
+  ],
+  "product": {
+    "url": "/p/{id}/",
+    "title": "{name} {use}",
+    "description": "마미키즈 포멀 {whoKind}. {summary} {useSentence}",
+    "who": {
+      "girl": "여아",
+      "boy": "남아"
+    },
+    "useSentence": {
+      "both": "대여와 구매 모두 돼요.",
+      "rent": "대여할 수 있어요.",
+      "buy": "구매할 수 있어요.",
+      "none": ""
+    },
+    "sizeSentence": "호수는 {min}부터 {max}까지 있어요.",
+    "alt": "{name} {color} {cut}",
+    "cut": {
+      "full": "전신",
+      "knee": "무릎 위",
+      "half": "상반신",
+      "pair": "두 아이가 함께",
+      "back": "뒷모습",
+      "detail": "가까이",
+      "flat": "옷만"
+    }
+  },
+  "limits": {
+    "_note": "구글은 글자 수 한도를 정해 두지 않았다. 아래는 휴대폰 화면에서 잘리지 않게 하려고 이 저장소가 정한 눈대중이다.",
+    "titleMain": 24,
+    "titleFull": 34,
+    "descMin": 30,
+    "descMax": 90
+  },
+  "avoid": [
+    "·",
+    "렌트",
+    "공주 드레스",
+    "화동복",
+    "하객룩",
+    "돌복숭아",
+    "최저가",
+    "1위",
+    "국내 생산",
+    "휴먼3D",
+    "스쿨코러스"
+  ]
+}
