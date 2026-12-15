@@ -1,0 +1,10 @@
+{#- 휴대폰 화면 아래에 붙어 있는 띠. 번호나 주소가 있는 칸만 나오고, 세 칸이 안 되면 띠가 없다(v.bar). 넓은 화면에서는 숨는다. #}
+{%- if v.bar.length %}
+<nav class="bar" aria-label="{{ ui.navBar }}" data-count="{{ v.bar.length }}">
+  <ul>
+    {%- for b in v.bar %}
+    <li><a href="{{ b.href }}"{% if b.out %} target="_blank" rel="noopener"{% endif %}{% if page.url == b.href %} aria-current="page"{% endif %}>{{ b.name or ui[b.kind] }}</a></li>
+    {%- endfor %}
+  </ul>
+</nav>
+{%- endif %}

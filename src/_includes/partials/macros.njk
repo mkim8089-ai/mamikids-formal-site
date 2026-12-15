@@ -1,0 +1,9 @@
+{#- 글자 로고. 로고 파일이 오기 전에는 글자로만 흉내 낸다(CLAUDE.md). 홈으로 가는 링크이고, 화면 읽어 주는 기능에는 label 을 읽어 준다. #}
+{% macro logo(site, label) -%}
+<a class="logo" href="/"><b aria-hidden="true">{{ site.logo.word }}</b> <span aria-hidden="true">{{ site.logo.sub }}</span> <em class="vh">{{ label }}</em></a>
+{%- endmacro %}
+
+{#- 메뉴 한 칸. 지금 보는 페이지면 aria-current 를 붙여 밑줄과 굵은 글씨로 알린다(색만으로 알리지 않기). #}
+{% macro item(i, pageUrl, cls) -%}
+<a href="{{ i.url }}"{% if cls %} class="{{ cls }}"{% endif %}{% if pageUrl == i.url %} aria-current="page"{% endif %}>{{ i.name }}</a>
+{%- endmacro %}

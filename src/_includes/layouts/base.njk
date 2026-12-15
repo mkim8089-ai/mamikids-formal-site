@@ -1,0 +1,61 @@
+{#- 모든 페이지의 바탕 틀. 글은 데이터(src/_data)에서만 온다. 제목과 설명은 페이지의 seoKey 로 v.seo 에서 찾는다. -#}
+{%- set meta = v.seo[seoKey] -%}
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ meta.full }}</title>
+  <meta name="description" content="{{ meta.description }}">
+  {%- if not v.site.indexable or not meta.index %}
+  <meta name="robots" content="noindex, nofollow">
+  {%- else %}
+  <link rel="canonical" href="{{ v.site.url }}{{ page.url }}">
+  {%- endif %}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ v.site.name }}">
+  <meta property="og:title" content="{{ meta.full }}">
+  <meta property="og:description" content="{{ meta.description }}">
+  {#- og:url 은 여는 날 뒤에만 적는다. 임시 주소에서 적으면 카카오톡이 아직 없는 진짜 주소를 읽으러 가서 미리보기가 안 뜬다(검색준비.md 7번). #}
+  {%- if v.site.indexable and meta.index %}
+  <meta property="og:url" content="{{ v.site.url }}{{ page.url }}">
+  {%- endif %}
+  <meta property="og:image" content="{{ v.site.url }}{{ v.site.ogImage.src }}">
+  <meta property="og:image:width" content="{{ v.site.ogImage.width }}">
+  <meta property="og:image:height" content="{{ v.site.ogImage.height }}">
+  <meta name="twitter:card" content="summary_large_image">
+  {#- 검색 결과의 사이트 이름을 알려 주는 표시. 홈에만, 검색을 연 뒤에만. #}
+  {%- if page.url == "/" and v.site.indexable %}
+  <script type="application/ld+json">{{ { "@context": "https://schema.org", "@type": "WebSite", "name": v.site.name, "alternateName": v.site.nameEn, "url": v.site.url + "/" } | json | safe }}</script>
+  {%- endif %}
+  {%- if v.site.verification.naver %}
+  <meta name="naver-site-verification" content="{{ v.site.verification.naver }}">
+  {%- endif %}
+  {%- if v.site.verification.google %}
+  <meta name="google-site-verification" content="{{ v.site.verification.google }}">
+  {%- endif %}
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="{{ v.site.themeColor }}">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/logo/logo-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/pretendard/pretendard.css">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/site.css">
+  <script src="/js/site.js" defer></script>
+</head>
+<body class="{{ 'has-bar' if v.bar.length }}" data-logo="{{ v.site.logo.style }}">
+  <a class="skip" href="#main">{{ ui.skip }}</a>
+  {% include "partials/header.njk" %}
+  <main id="main">
+    {{ content | safe }}
+  </main>
+  {% include "partials/footer.njk" %}
+  {% include "partials/bottombar.njk" %}
+  {#- 방문 통계(Cloudflare 웹 분석. 쿠키를 쓰지 않음). 빌드 변수 ANALYTICS_TOKEN 이 있을 때만(정할 것 40). #}
+  {%- if env.analyticsToken and not v.site.analytics.auto %}
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "{{ env.analyticsToken }}"}'></script>
+  {%- endif %}
+</body>
+</html>

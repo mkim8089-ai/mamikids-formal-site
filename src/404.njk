@@ -1,0 +1,24 @@
+---
+layout: layouts/base.njk
+permalink: /404.html
+seoKey: "404"
+eleventyExcludeFromCollections: true
+---
+{#- 없는 주소 안내. 글은 문구초안 12-1. 서 있는 메뉴만 단추로 나온다. #}
+<section class="sec page">
+  <div class="wrap">
+    <h1 class="page-h">{{ ui.notFound.title }}</h1>
+    <p>{{ ui.notFound.body }}</p>
+    <ul class="acts">
+      <li><a class="btn" href="/">{{ ui.notFound.home }}</a></li>
+      {%- for key in ["dress", "suit"] %}
+      {%- if v.nav.byKey[key] %}
+      <li><a class="btn line" href="{{ v.nav.byKey[key].url }}">{{ ui.notFound.see | replace("{name}", v.nav.byKey[key].name) }}</a></li>
+      {%- endif %}
+      {%- endfor %}
+      {%- if v.nav.byKey.rental %}
+      <li><a class="btn line" href="{{ v.nav.byKey.rental.url }}">{{ v.nav.byKey.rental.name }}</a></li>
+      {%- endif %}
+    </ul>
+  </div>
+</section>

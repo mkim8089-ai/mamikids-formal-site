@@ -1,0 +1,14 @@
+---
+permalink: /robots.txt
+eleventyExcludeFromCollections: true
+---
+{#- 검색을 여는지는 site.json 의 indexable 한 칸으로 정한다. 여는 날 전에는 false(모두 막음). -#}
+{%- if v.site.indexable -%}
+User-agent: *
+Allow: /
+
+Sitemap: {{ v.site.url }}/sitemap.xml
+{% else -%}
+User-agent: *
+Disallow: /
+{% endif -%}

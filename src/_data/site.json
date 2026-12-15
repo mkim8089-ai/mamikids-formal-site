@@ -1,0 +1,27 @@
+{
+  "_note": "사이트 전체에서 쓰는 값. 가족이 줘야 하는 값은 null 로 비워 둔다(비어 있으면 그 줄이 화면에서 빠지고, 여는 날 점검이 짚는다). 휴먼3D(마미키즈, 스쿨코러스)의 정보는 여기에 적지 않는다. 회사가 다르다.",
+  "name": "마미키즈 포멀",
+  "nameEn": "mamikids formal",
+  "url": "https://www.mamikidsformal.com",
+  "titleSep": " | ",
+  "indexable": false,
+  "verification": { "naver": null, "google": null },
+  "themeColor": "#3B2416",
+  "logo": { "word": "mamikids", "sub": "FORMAL", "style": "a" },
+  "ogImage": { "src": "/img/og/default.jpg", "width": 1200, "height": 630, "product": { "width": 800, "height": 400 } },
+  "company": {
+    "name": "유한회사 코디업",
+    "ceo": null,
+    "address": null,
+    "phone": null,
+    "email": null,
+    "bizNo": null,
+    "mailOrder": null,
+    "hosting": null
+  },
+  "contact": { "phone": null, "kakaoUrl": null, "hours": null },
+  "store": { "open": false, "area": "하남 미사", "address": null, "hours": null, "bookingUrl": null },
+  "shop": { "cafe24": "https://codiup027.cafe24.com" },
+  "analytics": { "auto": false },
+  "photoConsentOn": null
+}

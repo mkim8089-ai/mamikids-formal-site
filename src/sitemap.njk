@@ -1,0 +1,13 @@
+---
+permalink: /sitemap.xml
+eleventyExcludeFromCollections: true
+---
+{#- 검색에 알리는 페이지만(v.seo 의 index 가 true 인 것). 대표 주소는 site.json 의 url 하나. -#}
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- for p in collections.all %}
+{%- if p.data.seoKey and v.seo[p.data.seoKey].index %}
+  <url><loc>{{ v.site.url }}{{ p.url }}</loc></url>
+{%- endif %}
+{%- endfor %}
+</urlset>
