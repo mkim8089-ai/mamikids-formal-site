@@ -1,0 +1,218 @@
+{
+  "_note": "대여와 매장 규정의 값을 적는 한 곳(docs/설계/운영방침초안.md 7번). 대여 안내, 세 토막, 자주 묻는 질문, 홈의 세 걱정, 상세가 모두 여기서 꺼내 쓴다. 가족이 정하기 전에는 null(표는 빈 묶음)로 두고, 비어 있으면 그 값을 쓰는 줄이 화면에서 빠진다. Claude 가 값을 지어 적지 않는다. 무엇을 누구에게 물어야 하는지는 _ask 에 있고(뒤의 숫자는 docs/정할것.md 의 번호), 여는 날 점검(npm run check:open)이 빈 값을 짚는다. 글에 끼워 넣는 틀은 guide.json 에 있다.",
+  "_ask": {
+    "booking.reply": [
+      "신청에 답하는 때. '영업일 하루 안에'처럼 '~에'로 끝나는 말",
+      23
+    ],
+    "booking.payWait": [
+      "결제를 기다려 드리는 때. '안내를 받은 다음 날 밤 12시까지'처럼 '~까지'로 끝나는 말",
+      23
+    ],
+    "booking.openFrom": [
+      "언제부터 신청을 받는지. '행사 석 달 전부터'처럼 '~부터'로 끝나는 말",
+      23
+    ],
+    "booking.rush": [
+      "행사가 며칠 안 남은 신청을 어떻게 받는지(한 문장)",
+      23
+    ],
+    "schedule.rows": [
+      "행사 요일별로 택배로 받는 날, 매장에서 찾는 날, 돌려주는 날의 표",
+      21
+    ],
+    "schedule.days": [
+      "며칠 동안 빌리는지 손님에게 하는 말(한 문장)",
+      21
+    ],
+    "delivery.parcel": [
+      "택배 대여를 하는지(true 나 false)",
+      20
+    ],
+    "delivery.roundFee": [
+      "대여 왕복 택배비(숫자)",
+      20
+    ],
+    "delivery.returnHow": [
+      "택배로 돌려줄 때 맡기는 법과 언제까지인지(한두 문장)",
+      20
+    ],
+    "delivery.pack": [
+      "돌려줄 때 옷을 담는 법(한두 문장)",
+      20
+    ],
+    "delivery.storeReturn": [
+      "매장으로 돌려줄 때 언제까지, 받는 시간(한 문장)",
+      21
+    ],
+    "delivery.returnWith": [
+      "함께 돌려줄 것(옷걸이, 옷 덮개, 구두 상자 같은 것. 한 문장)",
+      15
+    ],
+    "deposit.on": [
+      "보증금을 받는지(true 나 false)",
+      5
+    ],
+    "deposit.amount": [
+      "보증금 금액(숫자. 받을 때만)",
+      5
+    ],
+    "deposit.backWhen": [
+      "보증금을 돌려주는 때. '옷이 돌아온 뒤 사흘 안에'처럼 '~에'로 끝나는 말(받을 때만)",
+      5
+    ],
+    "includes.note": [
+      "대여 값에 들어 있는 것과 따로 받는 것(한두 문장)",
+      15
+    ],
+    "fit.promise": [
+      "받은 옷이 안 맞을 때 해 드리는 것(한 문장)",
+      30
+    ],
+    "fit.notify": [
+      "안 맞거나 흠이 있을 때 언제까지 어디로 알리는지(한 문장)",
+      30
+    ],
+    "damage.free": [
+      "값을 받지 않는 얼룩과 흠의 범위(한 문장)",
+      31
+    ],
+    "damage.charged": [
+      "값을 받는 경우와 위쪽 한도(한두 문장)",
+      31
+    ],
+    "care.wrinkle": [
+      "구김을 펴는 법(스팀을 써도 되는지 같은 것. 대표가 알려 주는 말)",
+      31
+    ],
+    "late.perDay": [
+      "늦게 돌려줄 때 하루에 받는 금액(숫자)",
+      5
+    ],
+    "late.cap": [
+      "연체 금액의 위쪽 한도를 적는 한 문장",
+      5
+    ],
+    "cancel.rows": [
+      "취소 표. 칸마다 '행사 며칠 전까지(minDays)'와 '대여 값에서 빼는 비율(keep)'",
+      25
+    ],
+    "cancel.within24h": [
+      "결제하고 24시간 안의 취소는 모두 돌려주는지(true 나 false)",
+      25
+    ],
+    "cancel.example": [
+      "날짜 세는 보기 한 문장(토요일 행사라면 며칠 전이 무슨 요일인지)",
+      25
+    ],
+    "cancel.change": [
+      "날짜나 옷을 바꿀 때(한 문장)",
+      48
+    ],
+    "pay.methods": [
+      "받는 결제 수단(한 문장)",
+      19
+    ],
+    "sale.note": [
+      "산 옷을 교환하거나 환불할 수 없는 경우와 택배비(한두 문장)",
+      45
+    ],
+    "fitting.fee": [
+      "매장 피팅에 돈이 드는지(한 문장)",
+      14
+    ],
+    "fitting.count": [
+      "한 번에 몇 벌 입어 보는지(한 문장)",
+      14
+    ],
+    "fitting.time": [
+      "한 번의 피팅에 걸리는 시간(한 문장)",
+      14
+    ],
+    "fitting.when": [
+      "행사 얼마 전에 피팅하면 좋은지(한 문장)",
+      14
+    ],
+    "answers.rentToBuy": [
+      "빌린 옷을 사고 싶을 때의 답(한 문장)",
+      47
+    ],
+    "answers.gift": [
+      "선물로 보낼 수 있는지의 답(한 문장)",
+      33
+    ],
+    "answers.match": [
+      "남매가 함께 입을 옷이 있는지 묻는 손님에게 하는 답(한 문장)",
+      12
+    ],
+    "answers.hanbok": [
+      "한복이나 엄마 옷을 묻는 손님에게 하는 답(한 문장. 답을 올리지 않으려면 비워 둠)",
+      44
+    ]
+  },
+  "booking": {
+    "reply": null,
+    "payWait": null,
+    "openFrom": null,
+    "rush": null
+  },
+  "schedule": {
+    "rows": [],
+    "days": null
+  },
+  "delivery": {
+    "parcel": null,
+    "roundFee": null,
+    "returnHow": null,
+    "pack": null,
+    "storeReturn": null,
+    "returnWith": null
+  },
+  "deposit": {
+    "on": null,
+    "amount": null,
+    "backWhen": null
+  },
+  "includes": {
+    "note": null
+  },
+  "fit": {
+    "promise": null,
+    "notify": null
+  },
+  "damage": {
+    "free": null,
+    "charged": null
+  },
+  "care": {
+    "wrinkle": null
+  },
+  "late": {
+    "perDay": null,
+    "cap": null
+  },
+  "cancel": {
+    "rows": [],
+    "within24h": null,
+    "example": null,
+    "change": null
+  },
+  "pay": {
+    "methods": null
+  },
+  "sale": {
+    "note": null
+  },
+  "fitting": {
+    "fee": null,
+    "count": null,
+    "time": null,
+    "when": null
+  },
+  "answers": {
+    "rentToBuy": null,
+    "gift": null,
+    "match": null,
+    "hanbok": null
+  }
+}

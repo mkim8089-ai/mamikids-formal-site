@@ -48,7 +48,6 @@ const RULES = [
   [/국내 ?(제작|생산)/, "'국내 제작', '국내 생산'"],
   [/(?<![0-9])1위|최저가|최대 규모|가장 많은|100 ?%|베스트|★|☆|후기 ?[0-9,]+ ?(개|건)|[0-9,]+ ?명이 /, "근거 없는 말이나 후기 숫자"],
   [/(?<![0-9,])0원|가격 ?문의|별도 ?문의/, "값이 없는 자리를 채운 말"],
-  // '렌탈'은 D3 에서 대여 안내의 검색 설명에 한 번만 넣기로 했다(검색준비.md 2-1). 그때 그 자리만 허용하게 고친다.
   [/렌탈|렌트|고객님/, "쓰지 않기로 한 말(문구초안 1번)"],
 ];
 // 화면의 값과 데이터가 같은지 볼 때 쓴다(딱지가 붙은 옷이 정말 직접 제작이고 제조국이 대한민국인지)
@@ -64,7 +63,9 @@ const descs = new Map();
 for (const [file, html] of pages) {
   const name = "/" + relative(ROOT, file);
   const text = strip(html);
-  const attrText = (html.match(/\b(?:alt|title|aria-label|content|placeholder)="[^"]*"/g) || []).join(" ");
+  let attrText = (html.match(/\b(?:alt|title|aria-label|content|placeholder)="[^"]*"/g) || []).join(" ");
+  // '렌탈'은 대여 안내의 검색 설명에 한 번만 넣기로 했다(검색준비.md 2-1). 그 자리만 허용한다.
+  if (name === "/rental/index.html") attrText = attrText.replace(/대여\(렌탈\)/g, "대여");
   for (const [re, label] of RULES) {
     const m = text.match(re) || attrText.match(re);
     if (m) errors.push(`${name}: ${label} → "${m[0]}"`);

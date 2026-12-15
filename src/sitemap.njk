@@ -6,7 +6,8 @@ eleventyExcludeFromCollections: true
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 {%- for p in collections.all %}
-{%- if p.data.seoKey and v.seo[p.data.seoKey].index %}
+{%- set k = p.data.part.key if p.data.part else p.data.seoKey %}
+{%- if k and v.seo[k].index %}
   <url><loc>{{ v.site.url }}{{ p.url }}</loc></url>
 {%- endif %}
 {%- endfor %}
