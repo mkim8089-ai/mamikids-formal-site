@@ -1,0 +1,33 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: v.guide.faqPages
+  size: 1
+  alias: faq
+permalink: /faq/
+seoKey: faq
+---
+{#- 자주 묻는 질문. 답이 있는 질문만 나온다(답이 없는 질문은 올리지 않는다. 문구초안 8번). 질문이 셋이 안 되면 페이지가 생기지 않는다. #}
+<div class="page-top"><div class="wrap">
+  <h1>{{ faq.title }}</h1>
+</div></div>
+
+<div class="wrap guide one">
+  {%- for gr in faq.groups %}
+  <section class="gsec" id="{{ gr.id }}" aria-labelledby="h-{{ gr.id }}">
+    <h2 id="h-{{ gr.id }}">{{ gr.title }}</h2>
+    <div class="qa">
+      {%- for it in gr.items %}
+      {% include "partials/qa.njk" %}
+      {%- endfor %}
+    </div>
+  </section>
+  {%- endfor %}
+  {%- set c = v.site.contact %}
+  {%- if c.phone or c.kakaoUrl %}
+  {%- set s = { id: "ask", title: v.guide.common.askTitle, kind: "ask", links: [] } %}
+  {% include "partials/gsec.njk" %}
+  {%- endif %}
+</div>
+
+{% include "partials/go.njk" %}

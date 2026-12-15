@@ -72,6 +72,24 @@ permalink: "{{ list.url }}"
 {%- endif %}
 {%- endif %}
 
+{#- 행사 페이지 아래의 '자주 묻는 것' 두세 가지(문구초안 4-4). 답이 있는 질문만. #}
+{%- set qs = v.guide.faqByEvent[list.key] if list.type == "event" else [] %}
+{%- if qs and qs.length %}
+<section class="sec tint" aria-labelledby="h-qa">
+  <div class="wrap">
+    <h2 class="sec-h" id="h-qa">{{ v.guide.common.eventFaqTitle }}</h2>
+    <div class="qa">
+      {%- for it in qs %}
+      {% include "partials/qa.njk" %}
+      {%- endfor %}
+    </div>
+    {%- if v.nav.byKey.faq %}
+    <p class="sec-foot"><a class="more" href="{{ v.nav.byKey.faq.url }}">{{ v.guide.common.faqMore }}</a></p>
+    {%- endif %}
+  </div>
+</section>
+{%- endif %}
+
 {%- set others = [] %}
 {%- for l in catalog.categoryLists %}{% if l.key != list.key %}{% set others = (others.push(l), others) %}{% endif %}{% endfor %}
 {%- set hasAsk = v.site.contact.phone or v.site.contact.kakaoUrl %}

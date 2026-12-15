@@ -4,8 +4,8 @@ permalink: /
 seoKey: home
 ---
 {% from "partials/macros.njk" import card, tile %}
-{#- 홈. 칸 차례는 docs/설계/메뉴와페이지.md 7-1: 큰 사진과 한 줄 소개 → 행사로 찾기 → 옷으로 찾기 → 대여 세 걸음 → 세 걱정 → 새로 들어온 옷.
-    옷 칸은 서 있는 메뉴만 나온다(옷이 0벌인 칸은 단추도 없다). 매장 칸은 D3 에서 더한다. #}
+{#- 홈. 칸 차례는 docs/설계/메뉴와페이지.md 7-1: 큰 사진과 한 줄 소개 → 행사로 찾기 → 옷으로 찾기 → 대여 세 걸음 → 세 걱정 → 새로 들어온 옷 → 매장.
+    옷 칸은 서 있는 메뉴만 나온다(옷이 0벌인 칸은 단추도 없다). 매장 칸은 매장 페이지가 설 때만. #}
 {%- set h = v.home %}
 {%- set rental = v.nav.byKey.rental %}
 <section class="hero">
@@ -74,6 +74,20 @@ seoKey: home
       <a class="more" href="{{ l.url }}">{{ ui.list.seeAll | replace("{name}", l.name) }}</a>
       {%- endfor %}
     </p>
+  </div>
+</section>
+{%- endif %}
+
+{#- 매장 칸: 매장 피팅 예약 페이지가 서 있을 때만(주소와 시간이 온 뒤. 문구초안 3번의 7) #}
+{%- if v.nav.byKey.store %}
+<section class="sec" aria-labelledby="h-store">
+  <div class="wrap">
+    <h2 class="sec-h" id="h-store">{{ h.store.title }}</h2>
+    <div class="store-sum">
+      <p>{{ v.site.store.hours }}</p>
+      <p>{{ v.site.store.address }}</p>
+      <p><a class="btn" href="{{ v.nav.byKey.store.url }}">{{ v.nav.byKey.store.name }}</a></p>
+    </div>
   </div>
 </section>
 {%- endif %}

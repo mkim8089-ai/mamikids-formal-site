@@ -1,0 +1,88 @@
+{#- 안내 화면의 칸 하나(대여 안내, 세 토막, 매장 피팅 예약). s 는 src/_lib/guide.js 가 글을 채워 준 칸이다.
+    값이 없는 줄과 칸은 이미 빠져 있어서 여기서는 그리기만 한다. #}
+{%- set c = v.site.contact %}
+<section class="gsec" id="{{ s.id }}" aria-labelledby="h-{{ s.id }}">
+  <h2 id="h-{{ s.id }}">{{ s.title }}</h2>
+  {%- if s.kind == "steps" %}
+  <ol class="gsteps">
+    {%- for st in s.steps %}
+    <li><div><p>{{ st.t }}</p>{% if st.more %}<p>{{ st.more }}</p>{% endif %}</div></li>
+    {%- endfor %}
+  </ol>
+  {%- endif %}
+  {%- if s.kind == "schedule" %}
+  <div class="when">
+    {%- for b in s.boxes %}
+    <div>
+      <h3>{{ b.title }}</h3>
+      <dl class="kv">
+        {%- for r in b.rows %}
+        <dt>{{ r.k }}</dt><dd>{{ r.v }}</dd>
+        {%- endfor %}
+      </dl>
+    </div>
+    {%- endfor %}
+  </div>
+  {%- endif %}
+  {%- if s.kind == "cancel" %}
+  <table class="tbl">
+    <caption>{{ s.caption }}</caption>
+    <thead><tr><th scope="col">{{ s.cols.day }}</th><th scope="col">{{ s.cols.refund }}</th></tr></thead>
+    <tbody>
+      {%- for r in s.table %}
+      <tr><th scope="row">{{ r.when }}</th><td>{{ r.refund }}</td></tr>
+      {%- endfor %}
+    </tbody>
+  </table>
+  {%- endif %}
+  {%- if s.kind == "kv" %}
+  <dl class="kv">
+    {%- for r in s.rows %}
+    <dt>{{ r.k }}</dt><dd>{{ r.v }}</dd>
+    {%- endfor %}
+  </dl>
+  {%- endif %}
+  {%- if s.kind == "photos" %}
+  <div class="photos">
+    {%- for ph in s.photos %}
+    <img src="{{ ph.src }}" width="{{ ph.width }}" height="{{ ph.height }}" alt="{{ ph.alt }}" loading="lazy">
+    {%- endfor %}
+  </div>
+  {%- endif %}
+  {%- if s.kind == "parts" and s.parts.length %}
+  <ul class="parts3">
+    {%- for p in s.parts %}
+    <li><a href="{{ p.url }}"><b>{{ p.title }}</b><span>{{ p.desc }}</span></a></li>
+    {%- endfor %}
+  </ul>
+  {%- endif %}
+  {%- if s.lines and s.lines.length %}
+  <div class="{{ 'reserve' if s.kind == 'reserve' else 'glines' }}">
+    {%- for l in s.lines %}
+    <p{% if l.soft %} class="soft"{% endif %}>{{ l.t }}</p>
+    {%- endfor %}
+    {%- if s.button %}
+    <a class="btn" href="{{ s.button.url }}"{% if s.button.out %} target="_blank" rel="noopener"{% endif %}>{{ s.button.name }}</a>
+    {%- endif %}
+  </div>
+  {%- endif %}
+  {%- if s.kind == "ask" or s.ask %}
+  <div class="gask">
+    {%- if c.kakaoUrl %}
+    <p><a class="more" href="{{ c.kakaoUrl }}" target="_blank" rel="noopener">{{ ui.kakao }}</a></p>
+    {%- endif %}
+    {%- if c.phone %}
+    <p><a class="more" href="tel:{{ c.phone }}">{{ ui.phone }} {{ c.phone }}</a></p>
+    {%- endif %}
+    {%- if c.hours %}
+    <p>{{ c.hours }}</p>
+    {%- endif %}
+  </div>
+  {%- endif %}
+  {%- if s.map or s.links.length %}
+  <p class="links">
+    {%- if s.map %}<a class="more" href="{{ s.map.url }}" target="_blank" rel="noopener">{{ s.map.name }}</a>{% endif %}
+    {%- for l in s.links %}<a class="more" href="{{ l.url }}">{{ l.name }}</a>{% endfor %}
+  </p>
+  {%- endif %}
+</section>

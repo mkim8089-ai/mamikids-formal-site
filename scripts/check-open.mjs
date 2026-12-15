@@ -1,0 +1,75 @@
+// 여는 날 점검. 가족이 줘야 하는 값이 비어 있는 곳을 한 번에 짚는다(docs/설계/전체설계.md 4-4). npm test 에는 들어 있지 않다.
+// 지금 돌리면 거의 다 걸린다. 걸린 것의 목록이 곧 '가족에게 받을 것' 목록이다. 뒤의 '정N'은 docs/정할것.md 의 번호.
+// 보는 것: 회사 정보와 연락처, 매장, 대여 규정의 값(terms.json), 서지 않은 안내 화면과 답이 없는 질문, 아직 만들지 않은 페이지, 옷마다의 값(check-products.mjs --open).
+// 약관 셋에 대한 점검(시행일, 남은 빈 자리, 옷값)은 약관 화면을 만들 때(D3b) 더한다.
+// 쓰는 법: npm run check:open   (걸린 것이 있으면 종료 코드 2)
+import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { buildCatalog } from "../src/_lib/catalog.js";
+import { buildGuide } from "../src/_lib/guide.js";
+const read = (f) => JSON.parse(readFileSync(`src/_data/${f}`, "utf8"));
+const site = read("site.json"), terms = read("terms.json"), nav = read("nav.json"), guideText = read("guide.json");
+const groups = [];
+const group = (title, items) => { if (items.length) groups.push([title, items]); };
+const empty = (x) => x === null || x === undefined || x === "" || (Array.isArray(x) && !x.length);
+const get = (o, p) => p.split(".").reduce((x, k) => (x == null ? undefined : x[k]), o);
+
+// 1. 맨 아래의 사업자 정보(법과표기.md 1번)와 연락처
+const C = { ceo: "대표자 이름", address: "사업장 주소", phone: "전화번호", email: "메일 주소", bizNo: "사업자등록번호", mailOrder: "통신판매업 신고번호와 신고 받은 기관", hosting: "호스팅 서비스 회사 이름" };
+group("회사 정보 (맨 아래에 적는 것. 사업자등록증 글자 그대로. 정9, 정28)", Object.entries(C).filter(([k]) => empty(site.company[k])).map(([, label]) => label));
+const contact = [];
+if (empty(site.contact.phone) && empty(site.contact.kakaoUrl)) contact.push("손님이 물어볼 곳이 하나도 없음: 전화번호(정28)나 카카오톡 채널 주소(정3)");
+else { if (empty(site.contact.phone)) contact.push("전화번호 (정28. 없어도 되지만 아래 띠에서 빠짐)"); if (empty(site.contact.kakaoUrl)) contact.push("카카오톡 채널 주소 (정3. 없어도 되지만 아래 띠에서 빠짐)"); }
+if (empty(site.contact.hours)) contact.push("전화와 카카오톡을 받는 시간 (정4)");
+group("연락처", contact);
+
+// 2. 매장
+const S = { address: "매장 주소 (정4)", hours: "여는 요일과 시간, 예약제인지 (정4)", closed: "쉬는 날 (정4)", bookingUrl: "네이버 예약 주소 (없으면 전화로 예약. 정14)", mapUrl: "지도 주소 (네이버 지도의 공유 주소)", parking: "주차 안내", stroller: "유모차로 들어오는 길", photos: "진짜 매장 사진 (정10)" };
+const store = Object.entries(S).filter(([k]) => empty(site.store[k])).map(([, label]) => label);
+if (!site.store.open) store.unshift("매장이 문을 열었다는 표시(site.json 의 store.open. 정41)");
+group("매장 (주소와 시간이 와야 '매장 피팅 예약' 화면과 홈의 매장 칸이 생김)", store);
+
+// 3. 대여 규정의 값
+const need = Object.entries(terms._ask).filter(([p]) => {
+  const val = get(terms, p);
+  if (p.startsWith("deposit.") && p !== "deposit.on") return terms.deposit.on === true && empty(val); // 보증금을 받을 때만 묻는다
+  if (p === "answers.hanbok") return false; // 답을 올리지 않아도 되는 질문(정44)
+  return empty(val);
+});
+group("대여 규정의 값 (src/_data/terms.json. 운영방침초안.md 6번 표에 답하면 채워짐)", need.map(([p, [label, n]]) => `${label} (정${n}) ← ${p}`));
+
+// 4. 서지 않은 화면, 답이 없는 질문
+const cat = buildCatalog(false);
+const g = buildGuide({ sample: false, site, terms, nav, standingClothes: new Set(cat.standing), categoryLists: cat.categoryLists, anyBuy: cat.products.some((p) => p.buyOn) });
+const pages = [];
+for (const p of g.parts) if (!p.on) pages.push(`'${p.title}' 화면(${p.url}): 글이 든 칸이 모자라 생기지 않음`);
+if (!g.store.on) pages.push("'매장 피팅 예약' 화면(/store/): 매장 값이 없어 생기지 않음");
+if (!g.faq.on) pages.push("'자주 묻는 질문' 화면(/faq/): 답이 있는 질문이 모자라 생기지 않음");
+const sectionIds = (list) => new Set(list.map((s) => s.id));
+const have = sectionIds(g.rental.sections);
+for (const s of guideText.rental.sections) if (!have.has(s.id) && s.kind !== "ask") pages.push(`대여 안내의 '${s.title}' 칸: 값이 없어 빠져 있음`);
+const answered = new Set(g.faq.groups.flatMap((gr) => gr.items.map((i) => i.id)));
+const unanswered = guideText.faq.groups.flatMap((gr) => gr.items).filter((i) => !answered.has(i.id) && i.id !== "q25");
+if (unanswered.length) pages.push(`자주 묻는 질문 가운데 답이 없어 올리지 않은 것 ${unanswered.length}개: ${unanswered.map((i) => i.q).join(" / ")}`);
+for (const i of [...nav.guide, ...nav.legal, ...nav.flow]) if (!(i.key in g.computed) && !i.ready) pages.push(`'${i.name}' 화면(${i.url}): 아직 만들지 않음`);
+group("아직 없는 화면과 빠져 있는 칸", pages);
+
+// 5. 여는 날에 바꾸는 설정
+const setup = [];
+if (!site.photoConsentOn) setup.push("모델 사진을 써도 된다는 확인을 받은 날(site.json 의 photoConsentOn. 정13)");
+if (!site.indexable) setup.push("검색에 알리기(site.json 의 indexable. 여는 날에 true 로. 검색준비.md 9번)");
+if (!(process.env.RESERVE_ENDPOINT || "").trim()) setup.push("신청 받는 주소(빌드 변수 RESERVE_ENDPOINT. 저장소에 적지 않음. D4)");
+group("여는 날에 바꾸는 설정", setup);
+
+let count = 0;
+console.log("여는 날 점검 — 비어 있는 것");
+for (const [title, items] of groups) { console.log(`\n[${title}] ${items.length}건`); for (const i of items) { console.log("  - " + i); count++; } }
+
+// 6. 옷마다의 값
+console.log("\n[옷마다의 값]");
+const r = spawnSync("node", ["scripts/check-products.mjs", "--open"], { encoding: "utf8" });
+const out = r.stdout.split("\n");
+const from = out.findIndex((l) => l.includes("여는 날 점검"));
+console.log(out.slice(from < 0 ? 0 : from).join("\n").trim());
+console.log(`\n합계: 옷 말고 ${count}건${r.status ? ", 옷은 위와 같음" : ""}. ${count || r.status ? "아직 열 수 없어요." : "비어 있는 것이 없어요."}`);
+process.exit(count || r.status ? 2 : 0);

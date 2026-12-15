@@ -20,7 +20,7 @@
     "hosting": null
   },
   "contact": { "phone": null, "kakaoUrl": null, "hours": null },
-  "store": { "open": false, "area": "하남 미사", "address": null, "hours": null, "bookingUrl": null },
+  "store": { "open": false, "area": "하남 미사", "address": null, "hours": null, "closed": null, "parking": null, "stroller": null, "bookingUrl": null, "mapUrl": null, "photos": [] },
   "shop": { "cafe24": "https://codiup027.cafe24.com" },
   "analytics": { "auto": false },
   "photoConsentOn": null

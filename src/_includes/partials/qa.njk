@@ -1,0 +1,10 @@
+{#- 질문 하나와 답(자주 묻는 질문 화면과 행사 페이지 아래에서 같이 쓴다). it 은 답이 채워진 질문이다. #}
+<div class="qa-item" id="{{ it.id }}">
+  <h3>{{ it.q }}</h3>
+  {%- for line in it.a %}
+  <p>{{ line }}</p>
+  {%- endfor %}
+  {%- if it.links.length %}
+  <p class="links">{% for l in it.links %}<a class="more" href="{{ l.url }}">{{ l.name }}</a>{% endfor %}</p>
+  {%- endif %}
+</div>

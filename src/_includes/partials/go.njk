@@ -1,0 +1,17 @@
+{% from "partials/macros.njk" import tile %}
+{#- 안내 화면 맨 아래의 '옷 보러 가기'(서 있는 품목 목록만). goTitle 을 정해 주면 그 제목을 쓴다. #}
+{%- if catalog.categoryLists.length %}
+<section class="sec tint" aria-labelledby="h-go">
+  <div class="wrap">
+    <h2 class="sec-h" id="h-go">{{ goTitle or v.guide.common.goTitle }}</h2>
+    <ul class="tiles n{{ catalog.categoryLists.length }}">
+      {%- for l in catalog.categoryLists %}
+      <li>{{ tile(l) }}</li>
+      {%- endfor %}
+    </ul>
+    {%- if goStore and v.nav.byKey.store %}
+    <p class="sec-foot"><a class="btn line" href="{{ v.nav.byKey.store.url }}">{{ v.nav.byKey.store.name }}</a></p>
+    {%- endif %}
+  </div>
+</section>
+{%- endif %}

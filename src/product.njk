@@ -173,6 +173,9 @@ permalink: "{{ prod.url }}"
               {%- if w.body %}<li>{{ w.body }}</li>{% endif %}
               {%- if w.value %}<li>{{ w.value }}</li>{% endif %}
               {%- endfor %}
+              {%- for line in v.guide.productRent %}
+              <li>{{ line }}</li>
+              {%- endfor %}
             </ul>
             {%- if v.nav.byKey.rental %}
             <p><a class="more" href="{{ v.nav.byKey.rental.url }}">{{ P.rentalAll }}</a></p>

@@ -1,0 +1,21 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: v.guide.partPages
+  size: 1
+  alias: part
+  addAllPagesToCollections: true
+permalink: "{{ part.url }}"
+---
+{#- 대여의 세 토막(신청한 뒤, 받았을 때, 돌려줄 때). 대표가 손님에게 보내는 문자와 카카오톡에 주소를 넣어 보내는 화면이라
+    짧고, 이 화면만 봐도 되게 쓴다(메뉴와페이지.md 7-6). 글이 든 칸이 둘이 안 되는 토막은 페이지가 생기지 않는다. #}
+<div class="page-top"><div class="wrap">
+  <h1>{{ part.title }}</h1>
+</div></div>
+
+<div class="wrap guide one">
+  {%- for s in part.sections %}
+  {% include "partials/gsec.njk" %}
+  {%- endfor %}
+  <p class="guide-back"><a class="more" href="{{ v.guide.rental.url }}">{{ v.guide.common.backToRental }}</a></p>
+</div>

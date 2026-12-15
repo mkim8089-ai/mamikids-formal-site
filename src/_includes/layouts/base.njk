@@ -1,6 +1,6 @@
 {#- 모든 페이지의 바탕 틀. 글은 데이터(src/_data)에서만 온다. 제목과 설명은 페이지의 seoKey 로 v.seo 에서 찾고,
     옷 목록(list)과 옷 상세(prod)는 옷 데이터에서 만든 것(catalog)을 쓴다. -#}
-{%- set meta = list.seo if list else (prod.seo if prod else v.seo[seoKey]) -%}
+{%- set meta = list.seo if list else (prod.seo if prod else v.seo[part.key if part else seoKey]) -%}
 {%- set og = prod.og if (prod and prod.og) else v.site.ogImage -%}
 {#- 메뉴에서 '지금 여기'로 표시할 칸: 옷 상세에서는 그 옷의 품목 #}
 {%- set here = prod.category.url if prod else page.url -%}

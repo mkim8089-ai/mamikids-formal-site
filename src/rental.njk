@@ -1,0 +1,31 @@
+---
+layout: layouts/base.njk
+permalink: /rental/
+seoKey: rental
+---
+{#- 대여 안내. 칸 차례와 글은 src/_data/guide.json(바탕은 docs/설계/문구초안.md 6-1, 시안은 docs/시안/대여안내.html).
+    규정의 값(terms.json)이 비어 있는 줄과 칸은 나오지 않는다. 바로 가기도 서 있는 칸만 나온다. #}
+{%- set g = v.guide.rental %}
+<div class="page-top"><div class="wrap">
+  <h1>{{ g.title }}</h1>
+  <p>{{ g.lead }}</p>
+</div></div>
+
+<div class="wrap guide side">
+  <nav class="toc" aria-labelledby="h-toc">
+    <h2 id="h-toc">{{ v.guide.common.tocTitle }}</h2>
+    <ol>
+      {%- for t in g.toc %}
+      <li><a href="#{{ t.id }}">{{ t.title }}</a></li>
+      {%- endfor %}
+    </ol>
+  </nav>
+  <div>
+    {%- for s in g.sections %}
+    {% include "partials/gsec.njk" %}
+    {%- endfor %}
+  </div>
+</div>
+
+{%- set goStore = true %}
+{% include "partials/go.njk" %}

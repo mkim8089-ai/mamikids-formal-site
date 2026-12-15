@@ -14,12 +14,15 @@ import { join, extname } from "node:path";
 const SHOTS = process.argv.includes("--shots");
 // 페이지가 늘면 여기에 더한다. 옷 화면은 모양이 다른 것을 고루 본다:
 // 진짜: 옷 11벌의 목록, 5벌의 목록, 사진 여러 장인 상세, 한 장뿐인 상세(값이 다 빈 옷)
+// 안내 화면(D3): 진짜는 값이 없어 칸이 적은 대여 안내와 토막 둘, 답이 있는 질문만 남은 자주 묻는 질문. 매장과 '돌려줄 때'는 페이지가 없어야 한다(none).
+//               본보기는 칸이 다 선 대여 안내(표 둘), 돌려줄 때, 질문이 거의 다 선 자주 묻는 질문, 매장 피팅 예약.
 // 본보기: 행사 페이지, 걸러 보기 묶음이 많은 목록, 옷이 한 벌뿐인 목록, 값이 다 찬 상세, 대여만 하는 옷, 준비 중인 옷
 const BUILDS = [
-  { name: "진짜", dir: "_site", sample: false, pages: ["/", "/404.html", "/dress/", "/suit/", "/p/d01/", "/p/s02/"] },
-  { name: "본보기", dir: "_site_sample", sample: true, pages: ["/", "/404.html", "/dol/", "/dress/", "/shoes/", "/p/d08/", "/p/d02/", "/p/d11/"] },
+  { name: "진짜", dir: "_site", sample: false, pages: ["/", "/404.html", "/dress/", "/suit/", "/p/d01/", "/p/s02/", "/rental/", "/rental/after/", "/rental/received/", "/faq/"], none: ["/store/", "/rental/return/", "/size/", "/about/"] },
+  { name: "본보기", dir: "_site_sample", sample: true, pages: ["/", "/404.html", "/dol/", "/dress/", "/shoes/", "/p/d08/", "/p/d02/", "/p/d11/", "/rental/", "/rental/return/", "/faq/", "/store/"], none: [] },
 ];
-const shotName = (url) => (url === "/" ? "홈" : url.startsWith("/p/") ? "상세_" + url.split("/")[2] : url === "/404.html" ? "404html" : "목록_" + url.replace(/\//g, ""));
+const GUIDE = /^\/(rental|faq|store)\//;
+const shotName = (url) => (GUIDE.test(url) ? "안내_" + url.replace(/^\/|\/$/g, "").replace(/\//g, "_") : url === "/" ? "홈" : url.startsWith("/p/") ? "상세_" + url.split("/")[2] : url === "/404.html" ? "404html" : "목록_" + url.replace(/\//g, ""));
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".ico": "image/x-icon", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8" };
 
 if (!existsSync("_site")) { console.error("_site 폴더가 없어요. 먼저 npm run build 를 실행하세요."); process.exit(1); }
@@ -203,7 +206,36 @@ for (const build of BUILDS) {
   }
 
   // 6. 옷 목록의 걸러 보기: 스크립트가 직접 눌러 본다. 보이는 벌 수는 카드에 적힌 값으로 따로 센 수와 견준다.
-  for (const url of build.pages.filter((u) => !u.startsWith("/p/") && u !== "/" && u !== "/404.html")) {
+  // 5-1. 안내 화면: 바로 가기가 닿는 칸이 있는지, 없어야 할 페이지가 없는지
+  for (const url of build.pages.filter((u) => GUIDE.test(u))) {
+    const { page } = await open(url, 390, 844);
+    const g = await page.evaluate(() => ({
+      dead: [...document.querySelectorAll('main a[href^="#"]')].filter((a) => !document.getElementById(a.getAttribute("href").slice(1))).map((a) => a.getAttribute("href")),
+      toc: document.querySelectorAll(".toc a").length, secs: document.querySelectorAll(".gsec").length,
+      emptySec: [...document.querySelectorAll(".gsec")].filter((s) => s.children.length < 2).map((s) => s.id),
+      dupIds: [...document.querySelectorAll("[id]")].map((e) => e.id).filter((id, i, a) => a.indexOf(id) !== i),
+    }));
+    say(g.dead.length === 0 && g.dupIds.length === 0, `[${build.name} ${url}] 화면 안 바로 가기가 모두 있는 칸에 닿고 겹치는 id 가 없음 ${g.dead.join(" ")} ${g.dupIds.join(" ")}`);
+    say(g.secs > 0 && g.emptySec.length === 0 && (g.toc === 0 || g.toc === g.secs), `[${build.name} ${url}] 칸마다 제목 말고도 글이 있고 바로 가기 수가 칸 수와 같음 (칸 ${g.secs}, 바로 가기 ${g.toc}) ${g.emptySec.join(" ")}`);
+    if (url === "/rental/") {
+      await page.click(".toc a >> nth=-1");
+      const hit = await page.evaluate(() => { const id = location.hash.slice(1); const b = document.getElementById(id).getBoundingClientRect(); return b.top >= -2 && b.top < innerHeight; });
+      say(hit, `[${build.name} ${url}] 바로 가기를 누르면 그 칸이 화면에 옴`);
+    }
+    await page.close();
+  }
+  for (const url of build.none) {
+    const res = await fetch(base + url);
+    say(res.status === 404, `[${build.name} ${url}] 값이 없어 서지 않는 페이지는 만들어지지 않음 (${res.status})`);
+  }
+  if (!build.sample) {
+    const { page } = await open("/", 390, 844);
+    const links = await page.evaluate(() => [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")));
+    say(!links.some((h) => /^\/(store|size|about|terms|rental-terms|privacy|apply)\//.test(h)), `[${build.name} /] 아직 없는 페이지로 가는 메뉴가 없음`);
+    await page.close();
+  }
+
+  for (const url of build.pages.filter((u) => !u.startsWith("/p/") && u !== "/" && u !== "/404.html" && !GUIDE.test(u))) {
     const tag = `[${build.name} ${url} 걸러 보기]`;
     for (const w of [390, 1440]) {
       const { page, failed } = await open(url, w, w < 800 ? 844 : 900);
