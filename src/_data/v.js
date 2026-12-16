@@ -3,11 +3,13 @@
 // 안내 칸 가운데 대여 안내, 자주 묻는 질문, 매장 피팅 예약은 글과 값이 있을 때 저절로 선다(src/_lib/guide.js). v.guide 가 그 화면들의 글이다.
 // 옷 칸(돌복, 화동, 연주회와 콩쿨, 드레스, 정장, 구두와 소품)은 옷 데이터에서 저절로 선다(src/_lib/catalog.js).
 // 약관 칸(이용약관, 대여 약관, 개인정보처리방침)은 값이 다 찼을 때만 선다(src/_lib/legal.js). v.legal 이 그 글이다.
+// 신청서(/apply/)는 대여 되는 옷, 연락처, 처리방침, 대여 약관이 다 있을 때만 선다(src/_lib/apply.js). v.apply 가 그 화면의 글과 스크립트가 읽는 값이다.
 // FORMAL_SAMPLE=1 이면 sample.json 의 본보기 값을 덮어쓴다(검사용. 올라가지 않음).
 import { readFileSync } from "node:fs";
 import { buildCatalog } from "../_lib/catalog.js";
 import { buildGuide } from "../_lib/guide.js";
 import { buildLegal } from "../_lib/legal.js";
+import { applyStatus, buildApply } from "../_lib/apply.js";
 
 const read = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url), "utf8"));
 const merge = (a, b) => {
@@ -27,7 +29,6 @@ export default function () {
     site = merge(site, smp.site);
     terms = merge(terms, smp.terms);
     for (const group of [nav.guide, nav.legal]) for (const item of group) item.ready = true;
-    for (const item of nav.flow) if (smp.pages[item.key]) item.ready = true;
   }
   // 공정거래위원회의 사업자정보 확인 화면(사업자등록번호가 있을 때만)
   site.company.bizCheckUrl = site.company.bizNo ? `https://www.ftc.go.kr/bizCommPop.do?wrkr_no=${site.company.bizNo.replace(/\D/g, "")}` : null;
@@ -39,7 +40,12 @@ export default function () {
   const legalData = buildLegal({ site, terms, nav, sample, sampleLegal: smp.legal });
   for (const item of nav.legal) item.ready = legalData.computed[item.key];
   // 안내 화면의 글을 채우고, 서는 화면만 메뉴에 올린다. 홈의 세 걱정에 붙는 약속도 같은 값에서 나온다.
-  const guideData = buildGuide({ sample, site, terms, nav, standingClothes: standing, categoryLists: cat.categoryLists, anyBuy: cat.products.some((p) => p.buyOn), applyReady: nav.flow.some((i) => i.key === "apply" && i.ready) });
+  // 신청서가 서는지 먼저 셈한다('신청한 뒤'의 취소와 바꾸기 칸, 상세의 '대여 예약 신청' 단추가 이것을 본다).
+  const endpoint = (process.env.RESERVE_ENDPOINT || "").trim();
+  const applyState = applyStatus({ nav, products: cat.products, site, legal: legalData, terms, endpoint });
+  for (const item of nav.flow) if (item.key === "apply") item.ready = applyState.on;
+  const guideData = buildGuide({ sample, site, terms, nav, standingClothes: standing, categoryLists: cat.categoryLists, anyBuy: cat.products.some((p) => p.buyOn), applyReady: applyState.on });
+  const applyData = buildApply({ status: applyState, site, terms, legal: legalData, guide: guideData, products: cat.products, endpoint });
   for (const item of nav.guide) if (item.key in guideData.computed) item.ready = guideData.computed[item.key];
   home.worries.items.forEach((w, i) => (w.value = guideData.worryValues[i]));
   const guide = on(nav.guide);
@@ -75,6 +81,7 @@ export default function () {
     pages: Object.fromEntries(on(nav.flow).map((i) => [i.key, i])),
     guide: guideData,
     legal: legalData,
+    apply: applyData,
     terms,
     hasMenu: clothes.length + guide.length > 0,
     bar: bar.length >= 3 ? bar : [],

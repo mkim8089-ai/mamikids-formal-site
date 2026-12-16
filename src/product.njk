@@ -9,7 +9,7 @@ permalink: "{{ prod.url }}"
 {% from "partials/macros.njk" import card %}
 {#- 옷 상세. 칸 차례는 docs/설계/메뉴와페이지.md 7-4, 글은 문구초안 4-5. 한 화면에 차례로 둔다(가로 탭 없음).
     값이 없는 칸은 통째로 빠진다: 값, 호수, 들어 있는 것, 옷 정보, 행사 딱지, 모델 줄.
-    '대여 예약 신청'은 신청서 페이지가 생긴 뒤(D4)에 나온다. '구매하기'(카페24 로 넘기는 단추)는 D4 에서 카페24 상품 번호가 온 뒤에 만든다.
+    '대여 예약 신청'은 신청서(/apply/)가 서 있을 때만 나온다(src/_lib/apply.js). '구매하기'(카페24 로 넘기는 단추)는 D4 에서 카페24 상품 번호가 온 뒤에 만든다.
     스크립트가 꺼져 있으면 사진이 모두 세로로 이어져 보인다. #}
 {%- set P = ui.product %}
 {%- set canApply = prod.rentOn and v.pages.apply and not prod.soon %}
@@ -80,6 +80,9 @@ permalink: "{{ prod.url }}"
           {%- endif %}
           {%- if prod.price.buy %}
           <p class="row"><b>{{ ui.use.buy }}</b> <span>{{ prod.price.buy }}</span></p>
+          {%- endif %}
+          {%- if prod.price.value %}
+          <p class="extra">{{ prod.price.value }}</p>
           {%- endif %}
           {%- if prod.rentNote %}
           <p class="extra">{{ prod.rentNote }}</p>

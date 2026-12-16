@@ -81,6 +81,7 @@ export function buildGuide({ sample, site, terms, nav, standingClothes, category
     const out = { id: s.id, title: s.title || g.common.askTitle, kind: s.kind || "lines", ask: !!s.ask && hasContact, links: s.links || [], pageKey };
     const ls = lines(s.lines);
     if (out.kind === "ask") return hasContact ? out : null;
+    if (out.kind === "request") return applyReady ? out : null; // 취소와 바꾸기 칸: 신청서가 서 있을 때만(글과 틀은 apply.json, gsec.njk)
     if (out.kind === "steps") {
       out.steps = s.steps.map((st) => ({ t: st.t, more: st.more ? fill(st.more, ctx) : null }));
       return out;
@@ -133,7 +134,7 @@ export function buildGuide({ sample, site, terms, nav, standingClothes, category
     out.lines = keepTails(ls);
     return out.lines.length || out.ask ? out : null;
   }
-  const counts = (s) => s.kind !== "ask" && !(s.kind === "lines" && !s.lines.length); // 글이 든 칸만 센다(물어보기만 있는 칸은 세지 않음)
+  const counts = (s) => s.kind !== "ask" && s.kind !== "request" && !(s.kind === "lines" && !s.lines.length); // 글이 든 칸만 센다(물어보기만 있는 칸은 세지 않음)
 
   // 1. 글을 채운다
   const rental = { key: "rental", url: "/rental/", title: g.rental.title, lead: g.rental.lead, sections: g.rental.sections.map((s) => section(s, "rental")).filter(Boolean) };

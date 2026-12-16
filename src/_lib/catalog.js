@@ -115,7 +115,10 @@ export function buildCatalog(sample) {
     const rentMin = rentPrices.length ? Math.min(...rentPrices) : null;
     const rentFrom = new Set(rentPrices).size > 1;
     const buyPrice = buyOn && p.buy.price ? p.buy.price : null;
+    // 옷값: 변상과 연체의 위쪽 한도(대여 약관). 대여하는 옷에만 보인다. 따로 적지 않았고 파는 옷이면 구매 값을 쓴다(약관: 파는 옷은 판매 값과 같다)
+    const clothValue = rentOn ? p.rent.value || buyPrice : null;
     const price = {
+      value: clothValue ? fill(ui.product.value, { price: won(clothValue) }) : null,
       rent: rentMin ? fill(rentFrom ? ui.product.priceFrom : ui.product.priceUnit, { price: won(rentMin) }) : null,
       buy: buyPrice ? fill(ui.product.priceUnit, { price: won(buyPrice) }) : null,
       cardRent: rentMin ? fill(rentFrom ? ui.card.rentPriceFrom : ui.card.rentPrice, { price: won(rentMin) }) : null,
@@ -174,6 +177,7 @@ export function buildCatalog(sample) {
       category: { key: cat.key, name: cat.name, url: standing.has(cat.key) ? cat.url : null },
       kind: { key: kind.key, name: kind.name }, who: p.who,
       summary: p.summary, colorNames, colorCode: p.colors[0] ? p.colors[0].code : null,
+      colors: p.colors.map((c) => ({ code: c.code, name: c.name })), notice: kind.notice, // 신청서가 읽는 값(src/_lib/apply.js)
       events: evs, shots, card,
       rentOn, buyOn, useKey, uses: [rentOn && "rent", buyOn && "buy"].filter(Boolean),
       rentNote: p.rent.on === false ? p.rent.note : null, buyNote: p.buy.on === false ? p.buy.note : null,

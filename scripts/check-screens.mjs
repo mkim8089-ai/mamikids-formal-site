@@ -16,14 +16,15 @@ const SHOTS = process.argv.includes("--shots");
 // 진짜: 옷 11벌의 목록, 5벌의 목록, 사진 여러 장인 상세, 한 장뿐인 상세(값이 다 빈 옷)
 // 안내 화면(D3): 진짜는 값이 없어 칸이 적은 대여 안내와 토막 둘, 답이 있는 질문만 남은 자주 묻는 질문. 매장과 '돌려줄 때'는 페이지가 없어야 한다(none).
 //               본보기는 칸이 다 선 대여 안내(표 둘), 돌려줄 때, 질문이 거의 다 선 자주 묻는 질문, 매장 피팅 예약.
+// 신청서(D4b): 진짜는 대여 되는 옷, 연락처, 약관이 없어 페이지가 없어야 한다(none). 본보기는 신청서, 신청을 받았어요, 취소와 바꾸기 칸이 든 '신청한 뒤'.
 // 본보기: 행사 페이지, 걸러 보기 묶음이 많은 목록, 옷이 한 벌뿐인 목록, 값이 다 찬 상세, 대여만 하는 옷, 준비 중인 옷
 const BUILDS = [
-  { name: "진짜", dir: "_site", sample: false, pages: ["/", "/404.html", "/dress/", "/suit/", "/p/d01/", "/p/s02/", "/rental/", "/rental/after/", "/rental/received/", "/faq/"], none: ["/store/", "/rental/return/", "/size/", "/about/", "/terms/", "/rental-terms/", "/privacy/"] },
-  { name: "본보기", dir: "_site_sample", sample: true, pages: ["/", "/404.html", "/dol/", "/dress/", "/shoes/", "/p/d08/", "/p/d02/", "/p/d11/", "/rental/", "/rental/return/", "/faq/", "/store/", "/terms/", "/rental-terms/", "/privacy/"], none: [] },
+  { name: "진짜", dir: "_site", sample: false, pages: ["/", "/404.html", "/dress/", "/suit/", "/p/d01/", "/p/s02/", "/rental/", "/rental/after/", "/rental/received/", "/faq/"], none: ["/store/", "/rental/return/", "/size/", "/about/", "/terms/", "/rental-terms/", "/privacy/", "/apply/", "/apply/done/"] },
+  { name: "본보기", dir: "_site_sample", sample: true, pages: ["/", "/404.html", "/dol/", "/dress/", "/shoes/", "/p/d08/", "/p/d02/", "/p/d11/", "/rental/", "/rental/after/", "/rental/return/", "/faq/", "/store/", "/terms/", "/rental-terms/", "/privacy/", "/apply/", "/apply/done/"], none: [] },
 ];
 const GUIDE = /^\/(rental|faq|store)\//;
 const LEGAL = /^\/(terms|rental-terms|privacy)\//;
-const shotName = (url) => (LEGAL.test(url) ? "약관_" + url.replace(/\//g, "") : GUIDE.test(url) ? "안내_" + url.replace(/^\/|\/$/g, "").replace(/\//g, "_") : url === "/" ? "홈" : url.startsWith("/p/") ? "상세_" + url.split("/")[2] : url === "/404.html" ? "404html" : "목록_" + url.replace(/\//g, ""));
+const shotName = (url) => (url.startsWith("/apply/") ? "신청_" + url.replace(/^\/|\/$/g, "").replace(/\//g, "_") : LEGAL.test(url) ? "약관_" + url.replace(/\//g, "") : GUIDE.test(url) ? "안내_" + url.replace(/^\/|\/$/g, "").replace(/\//g, "_") : url === "/" ? "홈" : url.startsWith("/p/") ? "상세_" + url.split("/")[2] : url === "/404.html" ? "404html" : "목록_" + url.replace(/\//g, ""));
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".ico": "image/x-icon", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8" };
 
 if (!existsSync("_site")) { console.error("_site 폴더가 없어요. 먼저 npm run build 를 실행하세요."); process.exit(1); }
@@ -143,12 +144,12 @@ for (const build of BUILDS) {
       const { page } = await open(url, w, w < 800 ? 844 : 900);
       const want = await page.evaluate(() => {
         const vis = (el) => { const s = getComputedStyle(el); const b = el.getBoundingClientRect(); return s.display !== "none" && s.visibility !== "hidden" && b.width > 0 && b.height > 0; };
-        const els = [...document.querySelectorAll("a[href],button,summary,input,select,textarea")].filter((el) => !el.disabled && (vis(el) || el.classList.contains("skip"))).filter((el) => el.tagName === "SUMMARY" || !el.closest("details:not([open])")).filter((el) => !el.closest(".buybar")); // 붙어 따라오는 단추는 화면을 내리는 동안 나왔다 들어갔다 해서 세지 않는다(본문에 같은 단추가 있다)
+        const els = [...document.querySelectorAll("a[href],button,summary,input,select,textarea")].filter((el) => !el.disabled && (vis(el) || el.classList.contains("skip"))).filter((el) => el.tagName === "SUMMARY" || !el.closest("details:not([open])")).filter((el) => !el.closest(".buybar")).filter((el) => el.type !== "radio" || el === document.querySelector(`input[type=radio][name="${el.name}"]`)); // 하나 고르기 묶음은 Tab 이 한 번만 닿는다(안에서는 화살표). // 붙어 따라오는 단추는 화면을 내리는 동안 나왔다 들어갔다 해서 세지 않는다(본문에 같은 단추가 있다)
         els.forEach((el, i) => { el.dataset.k = i; });
         return els.length;
       });
       const seen = new Set(); const noRing = [], covered = [];
-      let first = null;
+      let first = null, last = null;
       for (let i = 0; i < want + 20; i++) {
         await page.keyboard.press("Tab");
         const f = await page.evaluate(() => {
@@ -164,7 +165,8 @@ for (const build of BUILDS) {
         });
         if (!f) break;
         if (first === null) first = f.t;
-        if (f.k !== undefined) { if (seen.has(f.k)) break; seen.add(f.k); }
+        // 날짜 칸은 Tab 이 칸 안의 년, 월, 일을 차례로 돌아서 같은 칸에 거듭 머문다
+        if (f.k !== undefined) { if (f.k === last) continue; if (seen.has(f.k)) break; seen.add(f.k); last = f.k; }
         if (!f.ring) noRing.push(f.t);
         if (f.hid || f.off) covered.push(f.t);
       }
@@ -228,6 +230,119 @@ for (const build of BUILDS) {
   for (const url of build.none) {
     const res = await fetch(base + url);
     say(res.status === 404, `[${build.name} ${url}] 값이 없어 서지 않는 페이지는 만들어지지 않음 (${res.status})`);
+  }
+  // 신청서(본보기 빌드에서만 선다): 처음부터 끝까지 직접 눌러 본다. 신청 받는 주소가 없을 때(복사해 보내기), 있을 때(성공과 실패)를 다 본다.
+  if (build.pages.includes("/apply/")) {
+    const AXE = (page) => new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]).analyze();
+    const fillForm = async (page) => {
+      await page.click("[data-add]");
+      await page.selectOption(".item:nth-child(2) [data-f=product]", "a01");
+      await page.fill(".item:nth-child(1) [data-f=height]", "78");
+      await page.fill(".item:nth-child(1) [data-f=weight]", "10.5");
+      await page.fill(".item:nth-child(2) [data-f=foot]", "130");
+      await page.fill("#af-date", "2099-01-23");
+      await page.check("input[name=method][value=parcel]");
+      await page.fill("#af-address", "본보기 주소 1, 101동 1001호");
+      await page.fill("#af-name", "본보기 보호자");
+      await page.fill("#af-phone", "010-0000-0000");
+    };
+    for (const w of [390, 1440]) {
+      const tag = `[${build.name} /apply/ 신청 폭 ${w}]`;
+      const { page, failed } = await open("/apply/?item=d08&size=a", w, 844);
+      const pre = await page.evaluate(() => ({ p: document.querySelector("[data-f=product]").value, s: document.querySelector("[data-f=size]").value }));
+      say(pre.p === "d08" && pre.s === "a", `${tag}: 상세에서 넘어온 옷과 호수가 골라져 있음 (${pre.p}, ${pre.s})`);
+      await page.click("form.af button[type=submit]");
+      const e1 = await page.evaluate(() => ({ sum: !document.querySelector(".af-sum").hidden, errs: [...document.querySelectorAll("form.af .err")].filter((e) => !e.hidden).length, focus: document.activeElement.getAttribute("aria-invalid") }));
+      say(e1.sum && e1.errs === 6 && e1.focus === "true", `${tag}: 빈 채로 넘기면 틀린 칸마다 글이 나오고 첫 칸으로 초점이 감 (글 ${e1.errs}곳)`);
+      let r = await page.evaluate(basic), axe = await AXE(page);
+      say(r.scroll <= 0 && r.over.length === 0 && r.out.length === 0 && r.small.length === 0 && axe.violations.length === 0, `${tag}: 틀린 칸이 표시된 화면에 가로 스크롤, 넘친 글자, 작은 단추, 접근성 걸린 것 없음 ${JSON.stringify(r.small.slice(0, 3))} ${r.over.join(" | ")} ${axe.violations.map((v) => v.id).join(", ")}`);
+      await page.fill("#af-date", "2000-01-01");
+      await page.click("form.af button[type=submit]");
+      say((await page.textContent("#af-date-err")).includes("지난"), `${tag}: 지난 날짜를 고르면 다시 고르라고 알림`);
+      await fillForm(page);
+      say(await page.isVisible("[data-rush]") === false, `${tag}: 행사일이 멀면 '얼마 남지 않았어요' 안내가 없음`);
+      await page.click("form.af button[type=submit]");
+      const review = await page.textContent("[data-review]");
+      say(await page.isVisible('[data-step="confirm"]') && review.includes("본보기 보호자") && review.includes("130mm") && review.includes("2099년 1월 23일"), `${tag}: 확인 걸음에 적은 것이 보임`);
+      say((await page.getAttribute("[data-flow] li:nth-child(2)", "aria-current")) === "step", `${tag}: 걸음 표시가 '확인'으로 바뀜`);
+      r = await page.evaluate(basic); axe = await AXE(page);
+      say(r.scroll <= 0 && r.over.length === 0 && r.out.length === 0 && r.small.length === 0 && axe.violations.length === 0, `${tag}: 확인 걸음에 가로 스크롤, 넘친 글자, 작은 단추, 접근성 걸린 것 없음 ${JSON.stringify(r.small.slice(0, 3))} ${r.over.join(" | ")} ${r.out.join(" | ")} ${axe.violations.map((v) => v.id).join(", ")}`);
+      if (SHOTS) await page.screenshot({ path: `docs/화면/신청_apply_${w}_본보기값_확인걸음.jpg`, type: "jpeg", quality: 78, fullPage: true });
+      await page.goBack();
+      say(await page.isVisible("form.af") && (await page.inputValue("#af-name")) === "본보기 보호자" && (await page.locator(".item").count()) === 2, `${tag}: 뒤로 가도 적은 것이 남아 있음`);
+      await page.reload({ waitUntil: "networkidle" });
+      say((await page.inputValue("#af-name")) === "본보기 보호자" && (await page.inputValue(".item:nth-child(2) [data-f=foot]")) === "130", `${tag}: 새로 고쳐도 적은 것이 남아 있음`);
+      await page.click("form.af button[type=submit]");
+      await page.click("[data-send]");
+      say(await page.isVisible("#af-check-err") && await page.isVisible('[data-step="confirm"]'), `${tag}: 확인 칸을 누르지 않으면 넘어가지 않고 알림`);
+      await page.check("#af-check");
+      await page.click("[data-send]");
+      const text = await page.inputValue("#af-text");
+      const no = (text.match(/F\d{6}-[2-9A-Z]{4}/) || [""])[0];
+      say(await page.isVisible('[data-step="copy"]') && !!no && text.includes("본보기 보호자") && text.includes("010-0000-0000") && text.includes("발 길이 130mm") && !/[{}]/.test(text), `${tag}: 신청 받는 주소가 없으면 보낼 글이 만들어짐 (신청 번호 ${no})`);
+      r = await page.evaluate(basic); axe = await AXE(page);
+      say(r.scroll <= 0 && r.over.length === 0 && r.out.length === 0 && r.small.length === 0 && axe.violations.length === 0, `${tag}: 보낼 글 화면에 가로 스크롤, 넘친 글자, 작은 단추, 접근성 걸린 것 없음 ${JSON.stringify(r.small.slice(0, 3))} ${r.over.join(" | ")} ${r.out.join(" | ")} ${axe.violations.map((v) => v.id).join(", ")}`);
+      if (SHOTS) await page.screenshot({ path: `docs/화면/신청_apply_${w}_본보기값_보낼글.jpg`, type: "jpeg", quality: 78, fullPage: true });
+      say(failed.length === 0, `${tag}: 스크립트 오류 없음 ${failed.slice(0, 2).join(" | ")}`);
+      await page.close();
+
+      // 신청 받는 주소가 있을 때: 페이지에 든 설정의 주소만 가짜 주소로 바꿔서 본다(진짜로 나가는 요청은 없다)
+      for (const ok of [true, false]) {
+        const context = await browser.newContext({ viewport: { width: w, height: 844 } });
+        const p2 = await context.newPage();
+        let got = null;
+        await p2.route(/\/apply\/(\?.*)?$/, async (route) => { const res = await route.fetch(); await route.fulfill({ response: res, body: (await res.text()).replace('"endpoint":""', '"endpoint":"https://reserve.invalid/in"') }); });
+        await p2.route("https://reserve.invalid/**", (route) => { got = JSON.parse(route.request().postData()); return ok ? route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: '{"ok":true}' }) : route.abort(); });
+        await p2.goto(base + "/apply/?item=d08", { waitUntil: "networkidle" });
+        await fillForm(p2);
+        await p2.click("form.af button[type=submit]");
+        await p2.check("#af-check");
+        await p2.click("[data-send]");
+        if (ok) {
+          await p2.waitForURL("**/apply/done/**");
+          const shown = await p2.textContent("[data-done-no] b");
+          const keys = got ? Object.keys(got).sort().join(",") : "";
+          say(got && got.type === "apply" && got.no === shown && got.phone === "01000000000" && got.items.length === 2 && got.docs.privacy && got.docs.rental && !("childName" in got) && !("birth" in got), `${tag}: 보내기에 성공하면 '신청을 받았어요'로 가고 신청 번호가 보임 (${shown}. 보낸 칸: ${keys})`);
+          say((await p2.getAttribute('a[href*="#request"]', "href")).includes("no=" + shown), `${tag}: '취소하거나 바꾸려면'이 신청 번호를 실어 감`);
+          say((await p2.evaluate(() => sessionStorage.getItem("formal-apply"))) === null, `${tag}: 보낸 뒤에는 브라우저에 적어 둔 것이 지워짐`);
+        } else {
+          await p2.waitForSelector('[data-step="copy"]:not([hidden])');
+          const title = await p2.textContent("[data-copy-title]");
+          say(title.includes("못했") && (await p2.inputValue("#af-text")).includes("본보기 보호자"), `${tag}: 보내기에 실패하면 적은 것이 사라지지 않고 보낼 글이 나옴 (${title})`);
+        }
+        await context.close();
+      }
+    }
+    // 행사일이 가까울 때의 안내, 옷 빼기, 취소와 바꾸기 칸
+    {
+      const tag = `[${build.name} /apply/ 그 밖]`;
+      const { page } = await open("/apply/", 390, 844);
+      const soon = await page.evaluate(() => { const d = new Date(Date.now() + 2 * 86400000); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); });
+      await page.fill("#af-date", soon);
+      await page.dispatchEvent("#af-date", "change");
+      say(await page.isVisible("[data-rush]"), `${tag}: 행사일이 가까우면 전화와 카카오톡 안내가 나옴`);
+      for (let i = 0; i < 3; i++) await page.click("[data-add]");
+      say((await page.locator(".item").count()) === 4 && !(await page.isVisible("[data-add]")), `${tag}: 옷은 네 칸까지 더할 수 있고 다 차면 단추가 숨음`);
+      await page.click(".item:nth-child(2) [data-remove]");
+      const heads = await page.locator(".item-h").allTextContents();
+      say(heads.length === 3 && heads[2].includes("3") && await page.isVisible("[data-add]"), `${tag}: 옷 칸을 빼면 번호가 다시 매겨짐 (${heads.join(", ")})`);
+      await page.close();
+      const tag2 = `[${build.name} /rental/after/ 취소와 바꾸기]`;
+      const a = await open("/rental/after/?no=F990101-AB2C", 390, 844);
+      say((await a.page.inputValue("#rq-no")) === "F990101-AB2C", `${tag2}: 주소에 실려 온 신청 번호가 적혀 있음`);
+      await a.page.click(".rq button[type=submit]");
+      say((await a.page.locator(".rq .err:not([hidden])").count()) === 2, `${tag2}: 빈 칸을 알림`);
+      await a.page.fill("#rq-last4", "0000");
+      await a.page.check("input[name=what][value=change]");
+      await a.page.fill("#rq-detail", "본보기로 적은 바꿀 내용");
+      await a.page.click(".rq button[type=submit]");
+      const t = await a.page.inputValue("#rq-text");
+      const r = await a.page.evaluate(basic), axe = await AXE(a.page);
+      say(t.includes("F990101-AB2C") && t.includes("0000") && t.includes("바꿀 내용"), `${tag2}: 보낼 글이 만들어짐`);
+      say(r.scroll <= 0 && r.over.length === 0 && r.small.length === 0 && axe.violations.length === 0, `${tag2}: 가로 스크롤, 넘친 글자, 작은 단추, 접근성 걸린 것 없음 ${JSON.stringify(r.small.slice(0, 3))} ${axe.violations.map((v) => v.id).join(", ")}`);
+      say(a.failed.length === 0, `${tag2}: 스크립트 오류 없음 ${a.failed.join(" | ")}`);
+      await a.page.close();
+    }
   }
   if (!build.sample) {
     const { page } = await open("/", 390, 844);

@@ -19,3 +19,7 @@ permalink: "{{ part.url }}"
   {%- endfor %}
   <p class="guide-back"><a class="more" href="{{ v.guide.rental.url }}">{{ v.guide.common.backToRental }}</a></p>
 </div>
+{#- '신청한 뒤'의 취소와 바꾸기 칸을 움직이는 스크립트(신청서가 서 있을 때만 그 칸이 있다) #}
+{%- if v.apply.on and part.key == "rental-after" %}
+<script src="/js/apply.js" defer></script>
+{%- endif %}

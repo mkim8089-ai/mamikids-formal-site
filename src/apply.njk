@@ -1,0 +1,241 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: v.apply.pages
+  size: 1
+  alias: ap
+permalink: "/apply/"
+seoKey: apply
+---
+{#- 대여 예약 신청서. 칸 차례는 docs/설계/메뉴와페이지.md 7-5, 글은 src/_data/apply.json, 무엇을 보내는지는 docs/설계/신청서.md.
+    세 걸음(적기 → 확인 → 보냄)이 같은 주소 안에서 바뀐다(src/js/apply.js). 결제는 여기서 일어나지 않는다.
+    대여 되는 옷, 연락처, 처리방침, 대여 약관이 다 있을 때만 이 페이지가 생긴다(src/_lib/apply.js).
+    받지 않는 것: 아이 이름, 생년월일, 사진, 카드 정보. 그런 칸을 만들지 않는다. #}
+{%- set T = ap.t %}
+{%- set c = v.site.contact %}
+{%- macro contactLinks() %}
+  {%- if c.kakaoUrl %}<a class="btn line" href="{{ c.kakaoUrl }}" target="_blank" rel="noopener">{{ ap.copy.kakao }}</a>{% endif %}
+  {%- if c.phone %}<a class="btn line" href="tel:{{ c.phone }}">{{ ap.copy.phone }}</a>{% endif %}
+{%- endmacro %}
+<div class="page-top"><div class="wrap">
+  <h1>{{ ap.title }}</h1>
+  <ol class="flow" aria-label="{{ ap.stepsLabel }}" data-flow>
+    {%- for s in ap.steps %}
+    <li{% if loop.first %} aria-current="step"{% endif %}>{{ s }}</li>
+    {%- endfor %}
+  </ol>
+  {%- for l in ap.lead %}
+  <p>{{ l }}</p>
+  {%- endfor %}
+</div></div>
+
+<div class="wrap apply" data-apply>
+  <noscript>
+    <div class="af-box">
+      <p>{{ T.noscript }}</p>
+      <p class="acts">{{ contactLinks() }}</p>
+    </div>
+  </noscript>
+
+  {#- 1. 적기 #}
+  <form class="af" data-step="form" data-js novalidate>
+    <p class="af-sum" role="alert" tabindex="-1" hidden></p>
+
+    <fieldset class="af-set">
+      <legend>{{ T.items.title }}</legend>
+      <p class="hint">{{ T.items.sizeHelp }}</p>
+      <div class="items" data-items></div>
+      <p class="af-add"><button type="button" class="btn line" data-add>{{ T.items.add }}</button></p>
+      <p class="hint" data-add-help>{{ T.items.addHelp }}</p>
+      <p class="vh" role="status" data-items-status></p>
+    </fieldset>
+
+    <fieldset class="af-set">
+      <legend>{{ T.date.title }}</legend>
+      <div class="fld">
+        <label for="af-date">{{ T.date.label }}</label>
+        <input type="date" id="af-date" name="date" required aria-describedby="af-date-help af-date-err">
+        <p class="hint" id="af-date-help">{{ T.date.help }}</p>
+        <p class="err" id="af-date-err" hidden></p>
+      </div>
+      {%- if ap.cfg.rushDays %}
+      <div class="af-box" data-rush hidden>
+        <p>{{ T.date.rush }}</p>
+        <p class="acts">{{ contactLinks() }}</p>
+      </div>
+      {%- endif %}
+    </fieldset>
+
+    {%- if ap.methods.length > 1 %}
+    <fieldset class="af-set" id="af-method" aria-describedby="af-method-err">
+      <legend>{{ T.method.title }}</legend>
+      <div class="choices">
+        {%- for m in ap.methods %}
+        <label class="pick"><input type="radio" name="method" value="{{ m.key }}"><span>{{ m.name }}</span></label>
+        {%- endfor %}
+      </div>
+      <p class="err" id="af-method-err" hidden></p>
+    </fieldset>
+    {%- endif %}
+    {%- if ap.flags.parcel %}
+    <div class="fld" data-address{% if ap.methods.length > 1 %} hidden{% endif %}>
+      <label for="af-address">{{ T.method.address }}</label>
+      <input type="text" id="af-address" name="address" autocomplete="street-address" maxlength="200" aria-describedby="af-address-help af-address-err">
+      <p class="hint" id="af-address-help">{{ T.method.addressHelp }}</p>
+      <p class="err" id="af-address-err" hidden></p>
+    </div>
+    {%- endif %}
+
+    <fieldset class="af-set">
+      <legend>{{ T.who.title }}</legend>
+      <div class="fld">
+        <label for="af-name">{{ T.who.name }}</label>
+        <input type="text" id="af-name" name="name" autocomplete="name" maxlength="40" required aria-describedby="af-name-err">
+        <p class="err" id="af-name-err" hidden></p>
+      </div>
+      <div class="fld">
+        <label for="af-phone">{{ T.who.phone }}</label>
+        <input type="tel" id="af-phone" name="phone" autocomplete="tel" inputmode="numeric" maxlength="20" required aria-describedby="af-phone-help af-phone-err">
+        <p class="hint" id="af-phone-help">{{ T.who.phoneHelp }}</p>
+        <p class="err" id="af-phone-err" hidden></p>
+      </div>
+      <div class="fld">
+        <label for="af-message">{{ T.who.message }} <small>({{ T.optional }})</small></label>
+        <textarea id="af-message" name="message" rows="4" maxlength="500" aria-describedby="af-message-help"></textarea>
+        <p class="hint" id="af-message-help">{{ T.who.messageHelp }}</p>
+      </div>
+      <div class="fld">
+        <label for="af-source">{{ T.who.source }} <small>({{ T.optional }})</small></label>
+        <select id="af-source" name="source">
+          <option value="">{{ T.who.sourcePick }}</option>
+          {%- for s in T.who.sources %}
+          <option>{{ s }}</option>
+          {%- endfor %}
+        </select>
+      </div>
+      {#- 사람 눈에는 안 보이는 칸. 자동 프로그램이 채워 보내면 버린다. #}
+      <div hidden><label for="af-website">website</label><input type="text" id="af-website" name="website" tabindex="-1" autocomplete="off"></div>
+    </fieldset>
+
+    <section class="af-box" aria-labelledby="h-af-privacy">
+      <h2 id="h-af-privacy">{{ ap.privacy.title }}</h2>
+      <dl class="kv">
+        {%- for r in ap.privacy.rows %}
+        <dt>{{ r.k }}</dt><dd>{{ r.v }}</dd>
+        {%- endfor %}
+      </dl>
+      {%- for l in ap.privacy.lines %}
+      <p>{{ l }}</p>
+      {%- endfor %}
+      <p><a class="more" href="{{ ap.privacy.more.url }}" target="_blank" rel="noopener">{{ ap.privacy.more.name }}</a></p>
+    </section>
+
+    <p class="af-acts"><button type="submit" class="btn">{{ T.next }}</button></p>
+  </form>
+
+  {#- 2. 확인 #}
+  <section class="af" data-step="confirm" aria-labelledby="h-af-confirm" hidden>
+    <h2 class="af-h" id="h-af-confirm" tabindex="-1">{{ ap.confirm.title }}</h2>
+    <dl class="kv af-review" data-review></dl>
+    <section class="af-box" aria-labelledby="h-af-rules">
+      <h3 id="h-af-rules">{{ ap.confirm.rulesTitle }}</h3>
+      <ul class="dots">
+        {%- for l in ap.confirm.rules %}
+        <li>{{ l }}</li>
+        {%- endfor %}
+      </ul>
+      {%- if ap.confirm.cancel %}
+      <p>{{ ap.confirm.cancelLead }}</p>
+      <table class="tbl">
+        <caption>{{ ap.confirm.cancel.caption }}</caption>
+        <thead><tr><th scope="col">{{ ap.confirm.cancel.cols.day }}</th><th scope="col">{{ ap.confirm.cancel.cols.refund }}</th></tr></thead>
+        <tbody>
+          {%- for r in ap.confirm.cancel.table %}
+          <tr><th scope="row">{{ r.when }}</th><td>{{ r.refund }}</td></tr>
+          {%- endfor %}
+        </tbody>
+      </table>
+      {%- endif %}
+      <p><a class="more" href="{{ ap.confirm.rulesMore.url }}" target="_blank" rel="noopener">{{ ap.confirm.rulesMore.name }}</a></p>
+    </section>
+    <div class="fld">
+      <label class="pick"><input type="checkbox" id="af-check" aria-describedby="af-check-err"><span>{{ ap.confirm.check }}</span></label>
+      <p class="err" id="af-check-err" hidden></p>
+    </div>
+    {%- if ap.flags.ad %}
+    <div class="fld">
+      <label class="pick"><input type="checkbox" id="af-ad"><span>{{ ap.confirm.ad }}</span></label>
+    </div>
+    {%- endif %}
+    <p class="af-acts">
+      <button type="button" class="btn line" data-edit>{{ ap.confirm.edit }}</button>
+      <button type="button" class="btn" data-send>{{ ap.confirm.send }}</button>
+    </p>
+    <p class="vh" role="status" data-send-status></p>
+  </section>
+
+  {#- 3. 복사해 보내기: 신청 받는 주소가 없을 때의 보내는 길이고, 보내기에 실패했을 때 가는 곳이기도 하다. 적은 것이 사라지지 않는다. #}
+  <section class="af" data-step="copy" aria-labelledby="h-af-copy" hidden>
+    <h2 class="af-h" id="h-af-copy" tabindex="-1" data-copy-title></h2>
+    <p data-copy-lead></p>
+    <p class="af-no"><b data-copy-no></b> <span>{{ ap.copy.noHelp }}</span></p>
+    <div class="fld">
+      <label for="af-text">{{ ap.copy.textLabel }}</label>
+      <textarea id="af-text" rows="12" readonly></textarea>
+    </div>
+    <p class="af-acts">
+      <button type="button" class="btn" data-copy>{{ ap.copy.copy }}</button>
+      {%- if ap.cfg.endpoint %}
+      <button type="button" class="btn line" data-retry>{{ ap.copy.retry }}</button>
+      {%- endif %}
+      {{ contactLinks() }}
+    </p>
+    <p class="af-msg" role="status" data-copy-status></p>
+    <p class="af-acts"><button type="button" class="btn line" data-edit>{{ ap.confirm.edit }}</button></p>
+    {%- if ap.copy.after %}
+    <p><a class="more" href="{{ ap.copy.after.url }}">{{ ap.copy.after.name }}</a></p>
+    {%- endif %}
+  </section>
+
+  {#- 옷 한 칸의 틀. 스크립트가 '__' 를 칸 번호로 바꿔 넣는다. #}
+  <template data-item-tpl>
+    <div class="item" role="group" aria-labelledby="it-h-__">
+      <p class="item-h" id="it-h-__"></p>
+      <img class="item-ph" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" width="64" height="80" hidden>
+      <div class="fld">
+        <label for="it-p-__">{{ T.items.product }}</label>
+        <select id="it-p-__" data-f="product" required aria-describedby="it-p-err-__"></select>
+        <p class="err" id="it-p-err-__" hidden></p>
+        <p class="item-see" hidden><a class="more" href="/" target="_blank" rel="noopener">{{ T.items.see }}</a></p>
+      </div>
+      <div class="fld" data-w="color" hidden>
+        <label for="it-c-__">{{ T.items.color }}</label>
+        <select id="it-c-__" data-f="color"></select>
+      </div>
+      <div class="fld" data-w="size" hidden>
+        <label for="it-s-__">{{ T.items.size }}</label>
+        <select id="it-s-__" data-f="size"></select>
+      </div>
+      <div class="fld half" data-w="height" hidden>
+        <label for="it-h2-__">{{ T.items.height }}</label>
+        <input type="text" inputmode="decimal" id="it-h2-__" data-f="height" maxlength="5" autocomplete="off" aria-describedby="it-m-help-__ it-h2-err-__">
+        <p class="err" id="it-h2-err-__" hidden></p>
+      </div>
+      <div class="fld half" data-w="weight" hidden>
+        <label for="it-w-__">{{ T.items.weight }}</label>
+        <input type="text" inputmode="decimal" id="it-w-__" data-f="weight" maxlength="5" autocomplete="off" aria-describedby="it-m-help-__ it-w-err-__">
+        <p class="err" id="it-w-err-__" hidden></p>
+      </div>
+      <p class="hint wide" id="it-m-help-__" data-w="measure-help" hidden>{{ T.items.measureHelp }}</p>
+      <div class="fld half" data-w="foot" hidden>
+        <label for="it-f-__">{{ T.items.foot }}</label>
+        <input type="text" inputmode="numeric" id="it-f-__" data-f="foot" maxlength="4" autocomplete="off" aria-describedby="it-f-help-__ it-f-err-__">
+        <p class="hint" id="it-f-help-__">{{ T.items.footHelp }}</p>
+        <p class="err" id="it-f-err-__" hidden></p>
+      </div>
+      <p class="item-del wide"><button type="button" class="btn line" data-remove></button></p>
+    </div>
+  </template>
+  <script type="application/json" data-apply-cfg>{{ ap.cfg | json | safe }}</script>
+</div>
+<script src="/js/apply.js" defer></script>
