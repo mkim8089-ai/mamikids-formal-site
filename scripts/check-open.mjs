@@ -1,13 +1,15 @@
 // 여는 날 점검. 가족이 줘야 하는 값이 비어 있는 곳을 한 번에 짚는다(docs/설계/전체설계.md 4-4). npm test 에는 들어 있지 않다.
 // 지금 돌리면 거의 다 걸린다. 걸린 것의 목록이 곧 '가족에게 받을 것' 목록이다. 뒤의 '정N'은 docs/정할것.md 의 번호.
 // 보는 것: 회사 정보와 연락처, 매장, 대여 규정의 값(terms.json), 서지 않은 안내 화면과 답이 없는 질문, 아직 만들지 않은 페이지, 옷마다의 값(check-products.mjs --open).
-// 약관 셋(D3b): 빈 값, 시행일, 대표가 읽은 날, 글이 바탕으로 삼은 것과 어긋난 것, 넣기 전에 사람이 다시 볼 줄. 대여하는 옷마다의 '옷값'은 옷 데이터에 칸이 생긴 뒤(D4)에 더한다.
+// 약관 셋(D3b): 빈 값, 시행일, 대표가 읽은 날, 글이 바탕으로 삼은 것과 어긋난 것, 넣기 전에 사람이 다시 볼 줄. 대여하는 옷마다의 '옷값'은 옷마다의 값에서 본다(rent.value).
+// 신청서(D4b): 대여 예약 신청 화면이 서지 않는 까닭(src/_lib/apply.js 의 applyStatus).
 // 쓰는 법: npm run check:open   (걸린 것이 있으면 종료 코드 2)
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { buildCatalog } from "../src/_lib/catalog.js";
 import { buildGuide } from "../src/_lib/guide.js";
 import { buildLegal } from "../src/_lib/legal.js";
+import { applyStatus } from "../src/_lib/apply.js";
 const read = (f) => JSON.parse(readFileSync(`src/_data/${f}`, "utf8"));
 const site = read("site.json"), terms = read("terms.json"), nav = read("nav.json"), guideText = read("guide.json");
 const groups = [];
@@ -74,13 +76,15 @@ const answered = new Set(g.faq.groups.flatMap((gr) => gr.items.map((i) => i.id))
 const unanswered = guideText.faq.groups.flatMap((gr) => gr.items).filter((i) => !answered.has(i.id) && i.id !== "q25");
 if (unanswered.length) pages.push(`자주 묻는 질문 가운데 답이 없어 올리지 않은 것 ${unanswered.length}개: ${unanswered.map((i) => i.q).join(" / ")}`);
 for (const i of [...nav.guide, ...nav.flow]) if (!(i.key in g.computed) && !i.ready) pages.push(`'${i.name}' 화면(${i.url}): 아직 만들지 않음`);
+const ap = applyStatus({ nav, products: cat.products, site, legal, terms, endpoint: (process.env.RESERVE_ENDPOINT || "").trim() });
+for (const w of ap.why) pages.push(`'대여 예약 신청' 화면(/apply/)이 생기지 않음: ${w}`);
 group("아직 없는 화면과 빠져 있는 칸", pages);
 
 // 5. 여는 날에 바꾸는 설정
 const setup = [];
 if (!site.photoConsentOn) setup.push("모델 사진을 써도 된다는 확인을 받은 날(site.json 의 photoConsentOn. 정13)");
 if (!site.indexable) setup.push("검색에 알리기(site.json 의 indexable. 여는 날에 true 로. 검색준비.md 9번)");
-if (!(process.env.RESERVE_ENDPOINT || "").trim()) setup.push("신청 받는 주소(빌드 변수 RESERVE_ENDPOINT. 저장소에 적지 않음. D4)");
+if (!(process.env.RESERVE_ENDPOINT || "").trim()) setup.push("신청 받는 주소(빌드 변수 RESERVE_ENDPOINT. 저장소에 적지 않음. 없으면 신청서가 '복사해 보내기'로만 돎. 정81)");
 group("여는 날에 바꾸는 설정", setup);
 
 let count = 0;

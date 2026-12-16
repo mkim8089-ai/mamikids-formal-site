@@ -98,6 +98,7 @@
     "modelHeight": "사진 속 아이: 키 {height}cm",
     "priceUnit": "{price}원",
     "priceFrom": "{price}원부터",
+    "value": "옷값 {price}원. 옷을 잃어버리거나 다시 빌려줄 수 없게 됐을 때 내는 돈은 이 값을 넘지 않아요.",
     "sizePick": "호수를 골라 주세요",
     "sizePicked": "고른 호수: {name}",
     "sizeBuyOnly": "이 호수는 구매만 돼요.",

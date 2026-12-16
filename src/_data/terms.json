@@ -17,6 +17,10 @@
       "행사가 며칠 안 남은 신청을 어떻게 받는지(한 문장)",
       23
     ],
+    "booking.rushDays": [
+      "행사가 며칠 안 남았을 때부터 신청서에 '전화나 카카오톡으로 바로 물어봐 주세요'를 띄울지(숫자. 띄우지 않으려면 0)",
+      23
+    ],
     "schedule.rows": [
       "행사 요일별로 택배로 받는 날, 매장에서 찾는 날, 돌려주는 날의 표",
       21
@@ -274,7 +278,8 @@
     "reply": null,
     "payWait": null,
     "openFrom": null,
-    "rush": null
+    "rush": null,
+    "rushDays": null
   },
   "schedule": {
     "rows": [],

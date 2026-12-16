@@ -1,0 +1,39 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: v.apply.donePages
+  size: 1
+  alias: dn
+permalink: "/apply/done/"
+seoKey: apply-done
+---
+{#- 신청을 받았어요. 신청 받는 주소로 보내기에 성공했을 때만 온다(주소 끝의 ?no= 로 신청 번호를 받아 보여 준다. 번호에는 개인정보가 없다).
+    글은 src/_data/apply.json 의 done. 아직 확정이 아니라는 것, 언제까지 연락하는지, 남은 걸음, 취소하려면. #}
+<div class="page-top"><div class="wrap">
+  <h1>{{ dn.title }}</h1>
+  {%- for l in dn.lines %}
+  <p>{{ l }}</p>
+  {%- endfor %}
+</div></div>
+<div class="wrap guide one">
+  <div class="af-box" data-done-no data-js hidden>
+    <p class="af-no"><span>{{ dn.noLabel }}</span> <b></b></p>
+    <p>{{ dn.noHelp }}</p>
+  </div>
+  <section class="gsec" aria-labelledby="h-done-next">
+    <h2 id="h-done-next">{{ dn.nextTitle }}</h2>
+    <ol class="gsteps">
+      {%- for s in dn.next %}
+      <li><div><p>{{ s }}</p></div></li>
+      {%- endfor %}
+    </ol>
+    <p class="links">
+      {%- if dn.after %}<a class="more" href="{{ dn.after.url }}">{{ dn.after.name }}</a>{% endif %}
+      {%- if v.nav.byKey.rental %}<a class="more" href="{{ v.nav.byKey.rental.url }}">{{ dn.rental }}</a>{% endif %}
+      <a class="more" href="/">{{ dn.home }}</a>
+    </p>
+  </section>
+  {%- set askLevel = 2 %}
+  {% include "partials/ask.njk" %}
+</div>
+<script src="/js/apply.js" defer></script>

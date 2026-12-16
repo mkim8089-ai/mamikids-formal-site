@@ -92,6 +92,8 @@ for (const c of categories) {
       const v = p[side] || {};
       if (![true, false, null].includes(v.on)) errors.push(`${at}: ${side}.on 은 true, false, 또는 비움`);
       if (v.price !== null && !(Number.isInteger(v.price) && v.price > 0)) errors.push(`${at}: ${side}.price 는 원 단위 숫자거나 비움`);
+      if (side === "rent" && v.value !== null && v.value !== undefined && !(Number.isInteger(v.value) && v.value > 0)) errors.push(`${at}: rent.value(옷값)는 원 단위 숫자거나 비움`);
+      if (side === "rent" && !("value" in v)) errors.push(`${at}: rent.value(옷값) 칸이 없음`);
       if (v.on === false && !v.note) errors.push(`${at}: ${side} 가 안 되면 까닭(note)을 적어야 함`);
     }
     if (p.source !== "made" && /국내 ?(제작|생산)/.test(JSON.stringify([p.name, p.summary]))) errors.push(`${at}: 직접 제작이 아닌데 '국내 제작'이라는 말이 있음`);
@@ -105,6 +107,7 @@ for (const c of categories) {
     if (p.rent.on === false && p.buy.on === false) need.push("대여도 구매도 안 되면 status 를 soon 으로");
     if (p.rent.on && p.rent.price === null) need.push("대여 값");
     if (p.buy.on && p.buy.price === null) need.push("구매 값");
+    if (p.rent.on && !p.rent.value && !(p.buy.on && p.buy.price)) need.push("옷값(변상의 위쪽 한도. 정51)");
     if (p.buy.on && p.buy.cafe24No === null) need.push("카페24 상품 번호");
     if (!p.sizes.length) need.push("호수");
     if (p.source === null) need.push("사입인지 직접 제작인지");

@@ -56,6 +56,55 @@
     {%- endfor %}
   </ul>
   {%- endif %}
+  {%- if s.kind == "request" %}
+  {#- 취소와 바꾸기 칸(신청한 길과 같은 길로 취소할 수 있게. 법과표기.md 8번). 글은 apply.json 의 request, 움직임은 src/js/apply.js. 까닭은 묻지 않는다. #}
+  {%- set R = v.apply.request %}
+  <p>{{ R.lead }}</p>
+  <noscript><p>{{ R.noscript }}</p></noscript>
+  <form class="af rq" data-request data-js novalidate>
+    <div class="fld">
+      <label for="rq-no">{{ R.no }}</label>
+      <input type="text" id="rq-no" name="no" maxlength="20" autocomplete="off" autocapitalize="characters" required aria-describedby="rq-no-help rq-no-err">
+      <p class="hint" id="rq-no-help">{{ R.noHelp }}</p>
+      <p class="err" id="rq-no-err" hidden></p>
+    </div>
+    <div class="fld">
+      <label for="rq-last4">{{ R.last4 }}</label>
+      <input type="text" id="rq-last4" name="last4" inputmode="numeric" maxlength="4" autocomplete="off" required aria-describedby="rq-last4-err">
+      <p class="err" id="rq-last4-err" hidden></p>
+    </div>
+    <fieldset class="af-set" id="rq-what" aria-describedby="rq-what-err">
+      <legend>{{ R.what }}</legend>
+      <div class="choices">
+        <label class="pick"><input type="radio" name="what" value="cancel"><span>{{ R.cancel }}</span></label>
+        <label class="pick"><input type="radio" name="what" value="change"><span>{{ R.change }}</span></label>
+      </div>
+      <p class="err" id="rq-what-err" hidden></p>
+    </fieldset>
+    <div class="fld" data-detail hidden>
+      <label for="rq-detail">{{ R.detail }}</label>
+      <textarea id="rq-detail" name="detail" rows="3" maxlength="300" aria-describedby="rq-detail-help rq-detail-err"></textarea>
+      <p class="hint" id="rq-detail-help">{{ R.detailHelp }}</p>
+      <p class="err" id="rq-detail-err" hidden></p>
+    </div>
+    <div hidden><label for="rq-website">website</label><input type="text" id="rq-website" name="website" tabindex="-1" autocomplete="off"></div>
+    <p class="af-acts"><button type="submit" class="btn">{{ R.sendName }}</button></p>
+    <p class="af-msg" role="status" data-rq-status></p>
+    <div data-rq-copy hidden>
+      <div class="fld">
+        <label for="rq-text">{{ R.copy.textLabel }}</label>
+        <textarea id="rq-text" rows="5" readonly></textarea>
+      </div>
+      <p class="af-acts">
+        <button type="button" class="btn" data-copy>{{ R.copy.copy }}</button>
+        {%- if c.kakaoUrl %}<a class="btn line" href="{{ c.kakaoUrl }}" target="_blank" rel="noopener">{{ R.copy.kakao }}</a>{% endif %}
+        {%- if c.phone %}<a class="btn line" href="tel:{{ c.phone }}">{{ R.copy.phone }}</a>{% endif %}
+      </p>
+      <p class="af-msg" role="status" data-copy-status></p>
+    </div>
+    <script type="application/json" data-request-cfg>{{ R.cfg | json | safe }}</script>
+  </form>
+  {%- endif %}
   {%- if s.lines and s.lines.length %}
   <div class="{{ 'reserve' if s.kind == 'reserve' else 'glines' }}">
     {%- for l in s.lines %}
