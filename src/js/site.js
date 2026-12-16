@@ -157,11 +157,13 @@
       zimg.addEventListener("click", function () { zimg.classList.toggle("big"); });
     }
 
-    // 호수: 하나만 고른다. 고른 호수는 신청 주소에 적히고, 대여가 안 되는 호수를 고르면 '대여 예약 신청'이 빠진다.
+    // 호수: 하나만 고른다. 고른 호수는 신청 주소에 적히고, 대여가 안 되는 호수를 고르면 '대여 예약 신청'이, 구매가 안 되는 호수를 고르면 '구매하기'가 빠진다.
+    // 카페24 화면에는 고른 호수가 넘어가지 않는다(거기서 다시 고른다).
     var sizes = Array.prototype.slice.call(pd.querySelectorAll(".sbtn")), note = pd.querySelector(".size-note");
     function apply() {
       var b = pd.querySelector('.sbtn[aria-pressed="true"]');
-      var rent = !b || b.dataset.rent === "1";
+      var rent = !b || b.dataset.rent === "1", buy = !b || b.dataset.buy === "1";
+      each(pd, "a.buy, .buy-note", function (a) { a.hidden = !buy; });
       each(pd, "a.rent", function (a) {
         a.hidden = !rent;
         a.setAttribute("href", a.dataset.base + (b ? "&size=" + encodeURIComponent(b.dataset.v) : ""));

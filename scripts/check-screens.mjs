@@ -21,7 +21,7 @@ const SHOTS = process.argv.includes("--shots");
 // 본보기: 행사 페이지, 걸러 보기 묶음이 많은 목록, 옷이 한 벌뿐인 목록, 값이 다 찬 상세, 대여만 하는 옷, 준비 중인 옷
 const BUILDS = [
   { name: "진짜", dir: "_site", sample: false, pages: ["/", "/404.html", "/dress/", "/suit/", "/p/d01/", "/p/s02/", "/rental/", "/rental/after/", "/rental/received/", "/faq/"], none: ["/store/", "/rental/return/", "/size/", "/about/", "/terms/", "/rental-terms/", "/privacy/", "/apply/", "/apply/done/"] },
-  { name: "본보기", dir: "_site_sample", sample: true, pages: ["/", "/404.html", "/dol/", "/dress/", "/shoes/", "/p/d08/", "/p/d02/", "/p/d11/", "/rental/", "/rental/after/", "/rental/return/", "/faq/", "/store/", "/terms/", "/rental-terms/", "/privacy/", "/apply/", "/apply/done/"], none: [] },
+  { name: "본보기", dir: "_site_sample", sample: true, pages: ["/", "/404.html", "/dol/", "/dress/", "/shoes/", "/p/d08/", "/p/d02/", "/p/d11/", "/p/d06/", "/p/s03/", "/rental/", "/rental/after/", "/rental/return/", "/faq/", "/store/", "/terms/", "/rental-terms/", "/privacy/", "/apply/", "/apply/done/"], none: [] },
 ];
 const GUIDE = /^\/(rental|faq|store)\//;
 const LEGAL = /^\/(terms|rental-terms|privacy)\//;
@@ -455,7 +455,7 @@ for (const build of BUILDS) {
         on: [...document.querySelectorAll(".shot-list > li")].filter((li) => li.getBoundingClientRect().height > 0).length,
         thumbs: document.querySelectorAll(".thumbs button").length, nav: document.querySelectorAll(".shot-nav").length,
         zoom: !!document.querySelector(".zoom-btn"), sizes: document.querySelectorAll(".sbtn").length,
-        rent: document.querySelectorAll("a.rent").length, buybar: !!document.querySelector(".buybar"),
+        rent: document.querySelectorAll("a.rent").length, buy: [...document.querySelectorAll("a.buy")].map((a) => a.getAttribute("href")), buyNote: (document.querySelector(".buy-note") || {}).textContent || "", firstCta: ((document.querySelector(".cta a.btn") || {}).className || ""), buybar: !!document.querySelector(".buybar"),
         emptyRows: [...document.querySelectorAll(".spec dd, .pd-price .row span, .pd-sec p, .pd-sec li, .model, .tone, .sum")].filter((el) => !el.textContent.trim()).length,
       }));
       say(d.on === 1, `${tag} 폭 ${w}: 사진이 한 장씩 보임 (${d.on} / ${d.shots})`);
@@ -504,6 +504,21 @@ for (const build of BUILDS) {
           await page.click(`.sbtn[data-v="${off.v}"]`, { force: true });
           const st = await page.evaluate((v) => ({ pressed: document.querySelector(`.sbtn[data-v="${v}"]`).getAttribute("aria-pressed"), note: document.querySelector(".size-note").textContent }), off.v);
           say(st.pressed === "false" && st.note.length > 0, `${tag} 폭 ${w}: 없는 호수는 골라지지 않고 까닭이 나옴 (${st.note})`);
+        }
+      }
+      if (d.buy.length) {
+        // 눌러서 카페24 로 가 보지는 않는다(다른 곳 사이트에 시험으로 들어가지 않음). 주소의 꼴과 안내 글, 단추의 차례만 본다
+        const okHref = d.buy.every((h) => /^https:\/\/codiup027\.cafe24\.com\/product\/detail\.html\?product_no=\d+$/.test(h));
+        say(okHref && d.buyNote.includes("codiup027.cafe24.com") && d.buyNote.includes("카페24"), `${tag} 폭 ${w}: '구매하기'가 코디업 카페24 의 상품 주소로 가고, 그 위에 결제 화면이 바뀐다는 한 줄이 있음 (${d.buy[0]})`);
+        say(d.rent ? /\brent\b/.test(d.firstCta) : /\bbuy\b/.test(d.firstCta) && !/\bline\b/.test(d.firstCta), `${tag} 폭 ${w}: 대여도 되면 '대여 예약 신청'이 먼저, 구매만 되면 '구매하기'가 큰 단추 (${d.firstCta})`);
+        const s = await page.evaluate(() => [...document.querySelectorAll(".sbtn")].map((b) => ({ v: b.dataset.v, buy: b.dataset.buy, off: b.getAttribute("aria-disabled") === "true" })));
+        const rentOnly = s.find((x) => !x.off && x.buy === "0");
+        if (rentOnly) {
+          await page.click(`.sbtn[data-v="${rentOnly.v}"]`);
+          const st = await page.evaluate(() => ({ hidden: [...document.querySelectorAll("a.buy, .buy-note")].every((a) => a.hidden), note: document.querySelector(".size-note").textContent }));
+          await page.click(`.sbtn[data-v="${rentOnly.v}"]`);
+          const back = await page.evaluate(() => [...document.querySelectorAll("a.buy, .buy-note")].every((a) => !a.hidden));
+          say(st.hidden && st.note.length > 0 && back, `${tag} 폭 ${w}: 구매가 안 되는 호수를 고르면 '구매하기'가 빠지고 까닭이 나오며, 풀면 돌아옴 (${st.note})`);
         }
       }
       if (d.buybar) {

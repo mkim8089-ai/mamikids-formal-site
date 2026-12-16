@@ -244,6 +244,7 @@ button.btn{cursor:pointer;font-size:inherit}
 .cta{display:grid;gap:10px;margin-top:22px}
 .cta .btn{width:100%}
 .share-msg{margin-top:8px;font-size:15px}
+.buy-note{margin:4px 0 -2px;font-size:15px;line-height:1.5}
 .pd-rest{margin-top:32px}
 .pd-sec{padding:28px 0;border-top:1px solid var(--hair)}
 .pd-h{font-size:19px;font-weight:600;margin-bottom:12px}

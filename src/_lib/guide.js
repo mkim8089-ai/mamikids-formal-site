@@ -33,7 +33,7 @@ export function keepOn(rows, daysBefore) {
   return hit ? hit.keep : 100;
 }
 
-export function buildGuide({ sample, site, terms, nav, standingClothes, categoryLists, anyBuy, applyReady }) {
+export function buildGuide({ sample, site, terms, nav, standingClothes, categoryLists, anyBuy, anyBuyButton, applyReady }) {
   const g = read("guide.json");
   const F = g.frames;
   const rows = terms.schedule.rows || [];
@@ -63,7 +63,7 @@ export function buildGuide({ sample, site, terms, nav, standingClothes, category
     cancel24: cancelRows.length > 0 && terms.cancel.within24h === true,
     contact: hasContact,
     buy: anyBuy,
-    buyButton: false, // '구매하기' 단추는 D4 에서 만든다. 만들면 여기를 고친다.
+    buyButton: anyBuyButton === true, // '구매하기' 단추가 한 벌에라도 서 있을 때(카페24 상품 번호가 있는 옷)
     booking: !!site.store.bookingUrl,
     phoneBooking: !site.store.bookingUrl && !!phone,
   };

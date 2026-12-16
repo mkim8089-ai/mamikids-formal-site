@@ -64,7 +64,7 @@ group("약관 셋 (이용약관, 대여 약관, 개인정보처리방침)", lega
 
 // 4. 서지 않은 화면, 답이 없는 질문
 const cat = buildCatalog(false);
-const g = buildGuide({ sample: false, site, terms, nav, standingClothes: new Set(cat.standing), categoryLists: cat.categoryLists, anyBuy: cat.products.some((p) => p.buyOn) });
+const g = buildGuide({ sample: false, site, terms, nav, standingClothes: new Set(cat.standing), categoryLists: cat.categoryLists, anyBuy: cat.products.some((p) => p.buyOn), anyBuyButton: cat.products.some((p) => p.buyUrl && !p.soon) });
 const pages = [];
 for (const p of g.parts) if (!p.on) pages.push(`'${p.title}' 화면(${p.url}): 글이 든 칸이 모자라 생기지 않음`);
 if (!g.store.on) pages.push("'매장 피팅 예약' 화면(/store/): 매장 값이 없어 생기지 않음");

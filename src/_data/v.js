@@ -44,7 +44,7 @@ export default function () {
   const endpoint = (process.env.RESERVE_ENDPOINT || "").trim();
   const applyState = applyStatus({ nav, products: cat.products, site, legal: legalData, terms, endpoint });
   for (const item of nav.flow) if (item.key === "apply") item.ready = applyState.on;
-  const guideData = buildGuide({ sample, site, terms, nav, standingClothes: standing, categoryLists: cat.categoryLists, anyBuy: cat.products.some((p) => p.buyOn), applyReady: applyState.on });
+  const guideData = buildGuide({ sample, site, terms, nav, standingClothes: standing, categoryLists: cat.categoryLists, anyBuy: cat.products.some((p) => p.buyOn), anyBuyButton: cat.products.some((p) => p.buyUrl && !p.soon), applyReady: applyState.on });
   const applyData = buildApply({ status: applyState, site, terms, legal: legalData, guide: guideData, products: cat.products, endpoint });
   for (const item of nav.guide) if (item.key in guideData.computed) item.ready = guideData.computed[item.key];
   home.worries.items.forEach((w, i) => (w.value = guideData.worryValues[i]));
@@ -79,6 +79,7 @@ export default function () {
     home,
     nav: { clothes, guide, legal, byKey, top: [...clothes, ...guide.filter((i) => i.top)], footer: [...clothes, ...guide.filter((i) => i.footer !== false)] },
     pages: Object.fromEntries(on(nav.flow).map((i) => [i.key, i])),
+    shopHost: new URL(site.shop.cafe24).host, // '구매하기' 위의 한 줄에 적는 카페24 쇼핑몰 주소
     guide: guideData,
     legal: legalData,
     apply: applyData,

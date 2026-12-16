@@ -115,6 +115,8 @@ export function buildCatalog(sample) {
     const rentMin = rentPrices.length ? Math.min(...rentPrices) : null;
     const rentFrom = new Set(rentPrices).size > 1;
     const buyPrice = buyOn && p.buy.price ? p.buy.price : null;
+    // '구매하기'가 가는 곳: 코디업 카페24 쇼핑몰의 그 상품 화면(결제구조.md 6번의 가). 상품 번호가 없으면 단추가 서지 않는다
+    const buyUrl = buyOn && Number.isInteger(p.buy.cafe24No) && p.buy.cafe24No > 0 ? `${site.shop.cafe24}/product/detail.html?product_no=${p.buy.cafe24No}` : null;
     // 옷값: 변상과 연체의 위쪽 한도(대여 약관). 대여하는 옷에만 보인다. 따로 적지 않았고 파는 옷이면 구매 값을 쓴다(약관: 파는 옷은 판매 값과 같다)
     const clothValue = rentOn ? p.rent.value || buyPrice : null;
     const price = {
@@ -182,7 +184,7 @@ export function buildCatalog(sample) {
       rentOn, buyOn, useKey, uses: [rentOn && "rent", buyOn && "buy"].filter(Boolean),
       rentNote: p.rent.on === false ? p.rent.note : null, buyNote: p.buy.on === false ? p.buy.note : null,
       rentExtra: p.rent.on ? p.rent.note : null, buyExtra: p.buy.on ? p.buy.note : null,
-      price, sizes, sizeRange, made,
+      price, buyUrl, sizes, sizeRange, made,
       // 들어 있는 것: 옷의 구성(대표가 확인한 것만)과 대여 값에 함께 들어 있는 것
       parts: [partsOk ? p.parts : [], rentOn ? p.rent.includes : []].flat().join(", ") || null,
       notIncluded: partsOk && p.notIncluded.length ? fill(ui.product.partsOutBody, { things: p.notIncluded.join(", ") + eunNeun(p.notIncluded[p.notIncluded.length - 1]) }) : null,

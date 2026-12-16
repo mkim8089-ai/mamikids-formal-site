@@ -85,6 +85,12 @@ for (const [file, html] of pages) {
       const productLd = /"@type":"Product"/.test(html);
       if (productLd !== !!(p.buy.on && p.buy.price && p.status === "show")) errors.push(`${name}: 옷 꼬리표는 구매 값이 있는 옷에만 있어야 함`);
       if (productLd && !html.includes(`"price":"${p.buy.price}"`)) errors.push(`${name}: 꼬리표의 값이 데이터와 다름`);
+      // '구매하기'는 구매가 되고 카페24 상품 번호가 있는 옷에만, 그 번호의 상품 주소로
+      const buyHrefs = [...html.matchAll(/<a class="btn buy[^"]*" href="([^"]*)"/g)].map((m) => m[1].replace(/&amp;/g, "&"));
+      const wantBuy = p.buy.on === true && Number.isInteger(p.buy.cafe24No) && p.status === "show" ? `${site.shop.cafe24}/product/detail.html?product_no=${p.buy.cafe24No}` : null;
+      if (!wantBuy && buyHrefs.length) errors.push(`${name}: 구매가 안 되거나 카페24 상품 번호가 없는 옷에 '구매하기'가 있음`);
+      if (wantBuy && (buyHrefs.length !== 2 || buyHrefs.some((h) => h !== wantBuy))) errors.push(`${name}: '구매하기'가 본문과 아래 띠에 하나씩 있고 ${wantBuy} 로 가야 함 (${buyHrefs.join(", ") || "없음"})`);
+      if (!!wantBuy !== /class="buy-note"/.test(html)) errors.push(`${name}: '결제는 카페24 화면에서' 한 줄은 '구매하기'가 있을 때만 있어야 함`);
     }
   }
   if (/&amp;(amp|lt|gt|quot|#39);/.test(html)) errors.push(`${name}: 특수 글자가 두 번 바뀌어 깨짐(&amp;amp; 등)`);
