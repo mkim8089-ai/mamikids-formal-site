@@ -95,6 +95,9 @@ for (const c of categories) {
       if (side === "rent" && v.value !== null && v.value !== undefined && !(Number.isInteger(v.value) && v.value > 0)) errors.push(`${at}: rent.value(옷값)는 원 단위 숫자거나 비움`);
       if (side === "rent" && !("value" in v)) errors.push(`${at}: rent.value(옷값) 칸이 없음`);
       if (v.on === false && !v.note) errors.push(`${at}: ${side} 가 안 되면 까닭(note)을 적어야 함`);
+      if (side === "buy" && !("cafe24No" in v)) errors.push(`${at}: buy.cafe24No 칸이 없음`);
+      if (side === "buy" && v.cafe24No !== null && v.cafe24No !== undefined && !(Number.isInteger(v.cafe24No) && v.cafe24No > 0)) errors.push(`${at}: buy.cafe24No(카페24 상품 번호)는 숫자거나 비움. 주소가 아니라 번호만 적는다`);
+      if (side === "buy" && v.cafe24No && v.on !== true) errors.push(`${at}: 카페24 상품 번호가 있는데 buy.on 이 참이 아님(구매하기 단추가 서지 않음)`);
     }
     if (p.source !== "made" && /국내 ?(제작|생산)/.test(JSON.stringify([p.name, p.summary]))) errors.push(`${at}: 직접 제작이 아닌데 '국내 제작'이라는 말이 있음`);
     all.push({ ...p, category: c.key });
