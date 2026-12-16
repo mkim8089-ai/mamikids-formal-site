@@ -10,6 +10,7 @@ import { createServer } from "node:http";
 import { execSync } from "node:child_process";
 import { readFileSync, existsSync, statSync, mkdirSync } from "node:fs";
 import { join, extname } from "node:path";
+import { fakeWorld } from "./lib/fake-gas.mjs";
 
 const SHOTS = process.argv.includes("--shots");
 // 페이지가 늘면 여기에 더한다. 옷 화면은 모양이 다른 것을 고루 본다:
@@ -292,7 +293,10 @@ for (const build of BUILDS) {
         const p2 = await context.newPage();
         let got = null;
         await p2.route(/\/apply\/(\?.*)?$/, async (route) => { const res = await route.fetch(); await route.fulfill({ response: res, body: (await res.text()).replace('"endpoint":""', '"endpoint":"https://reserve.invalid/in"') }); });
-        await p2.route("https://reserve.invalid/**", (route) => { got = JSON.parse(route.request().postData()); return ok ? route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: '{"ok":true}' }) : route.abort(); });
+        // 받는 쪽은 진짜 코드(apps-script/reserve-intake.gs)를 가짜 구글에 붙여 돌린다. 신청서가 보낸 것이 그대로 장부의 줄이 되는지 본다.
+        // 검사는 사람보다 빨리 적어서, '연 지 5초 안에 온 것은 버림'에 걸리지 않게 연 때만 1분 앞으로 당긴다.
+        const gas = fakeWorld({ props: { SHEET_ID: "sheet-1", NOTIFY_EMAIL: "a@example.com" }, now: Date.now() });
+        await p2.route("https://reserve.invalid/**", (route) => { const sent = route.request().postData(); got = JSON.parse(sent); return ok ? route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(gas.post({ ...got, openedAt: new Date(Date.now() - 60000).toISOString() })) }) : route.abort(); });
         await p2.goto(base + "/apply/?item=d08", { waitUntil: "networkidle" });
         await fillForm(p2);
         await p2.click("form.af button[type=submit]");
@@ -303,6 +307,8 @@ for (const build of BUILDS) {
           const shown = await p2.textContent("[data-done-no] b");
           const keys = got ? Object.keys(got).sort().join(",") : "";
           say(got && got.type === "apply" && got.no === shown && got.phone === "01000000000" && got.items.length === 2 && got.docs.privacy && got.docs.rental && !("childName" in got) && !("birth" in got), `${tag}: 보내기에 성공하면 '신청을 받았어요'로 가고 신청 번호가 보임 (${shown}. 보낸 칸: ${keys})`);
+          const led = gas.table("신청");
+          say(led.length === 2 && led.every((x) => x["신청 번호"] === shown && x["상태"] === "신청" && x["보호자 이름"] === "본보기 보호자" && x["휴대폰"] === "01000000000" && /^=DATE\(\d{4},\d{1,2},\d{1,2}\)$/.test(x["행사일"]) && x["처리방침 시행일"] && x["대여 약관 시행일"] && x["옷"] && x["옷 번호"]) && led[1]["발 길이"] === "130" && gas.mails.length === 1 && gas.mails[0].subject.includes(shown), `${tag}: 신청서가 보낸 것을 받는 쪽 코드가 받아 장부에 옷마다 한 줄을 적고 알림을 보냄 (${led.length}줄. ${led.map((x) => [x["옷"], x["색"], x["호수"], x["받는 방법"]].join("/")).join(", ")})`);
           say((await p2.getAttribute('a[href*="#request"]', "href")).includes("no=" + shown), `${tag}: '취소하거나 바꾸려면'이 신청 번호를 실어 감`);
           say((await p2.evaluate(() => sessionStorage.getItem("formal-apply"))) === null, `${tag}: 보낸 뒤에는 브라우저에 적어 둔 것이 지워짐`);
         } else {
@@ -342,6 +348,23 @@ for (const build of BUILDS) {
       say(r.scroll <= 0 && r.over.length === 0 && r.small.length === 0 && axe.violations.length === 0, `${tag2}: 가로 스크롤, 넘친 글자, 작은 단추, 접근성 걸린 것 없음 ${JSON.stringify(r.small.slice(0, 3))} ${axe.violations.map((v) => v.id).join(", ")}`);
       say(a.failed.length === 0, `${tag2}: 스크립트 오류 없음 ${a.failed.join(" | ")}`);
       await a.page.close();
+      // 신청 받는 주소가 있을 때의 취소 요청: 받는 쪽의 진짜 코드가 받아 '요청' 장에 적는지
+      {
+        const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        const p3 = await context.newPage();
+        const gas = fakeWorld({ props: { SHEET_ID: "sheet-1", NOTIFY_EMAIL: "a@example.com" }, now: Date.now() });
+        await p3.route(/\/rental\/after\/(\?.*)?$/, async (route) => { const res = await route.fetch(); await route.fulfill({ response: res, body: (await res.text()).replace('"endpoint":""', '"endpoint":"https://reserve.invalid/in"') }); });
+        await p3.route("https://reserve.invalid/**", (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(gas.post(JSON.parse(route.request().postData()))) }));
+        await p3.goto(base + "/rental/after/?no=F990101-AB2C", { waitUntil: "networkidle" });
+        await p3.fill("#rq-last4", "0000");
+        await p3.check("input[name=what][value=cancel]");
+        await p3.click(".rq button[type=submit]");
+        await p3.waitForFunction(() => { const el = document.querySelector(".rq [role=status]"); return !!el && /\S/.test(el.textContent) && !document.querySelector(".rq button[type=submit][disabled]"); }, null, { timeout: 5000 }).catch(() => {});
+        const q = gas.table("요청");
+        say(q.length === 1 && q[0]["무엇"] === "취소" && q[0]["신청 번호"] === "F990101-AB2C" && q[0]["휴대폰 뒤 네 자리"] === "0000" && q[0]["장부와 견줌"] === "장부에 없는 번호" && gas.mails.length === 1, `${tag2}: 신청 받는 주소가 있으면 취소 요청을 받는 쪽 코드가 받아 '요청' 장에 적음 (${JSON.stringify(q[0] || null)})`);
+        say(!(await p3.isVisible("#rq-text").catch(() => false)), `${tag2}: 보내기에 성공하면 '복사해 보내기'로 가지 않음`);
+        await context.close();
+      }
     }
   }
   if (!build.sample) {

@@ -18,6 +18,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run check:data
+      # 예약 신청을 받는 Apps Script 코드를 가짜 구글에 붙여 돌려 본다
+      - run: npm run check:reserve
       - run: npm run build
       - run: npm run check
       - run: npm run check:screens

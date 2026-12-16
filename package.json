@@ -12,8 +12,9 @@
     "check:open": "node scripts/check-open.mjs",
     "check": "node scripts/check-site.mjs",
     "check:screens": "node scripts/check-screens.mjs",
+    "check:reserve": "node scripts/check-reserve.mjs",
     "shots": "node scripts/check-screens.mjs --shots",
-    "test": "npm run check:data && npm run build && npm run check && npm run check:screens && node scripts/check-site.mjs _site_sample --sample",
+    "test": "npm run check:data && npm run check:reserve && npm run build && npm run check && npm run check:screens && node scripts/check-site.mjs _site_sample --sample",
     "images": "node scripts/images.mjs"
   },
   "engines": {
