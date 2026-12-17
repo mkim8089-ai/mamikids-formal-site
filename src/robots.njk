@@ -2,13 +2,11 @@
 permalink: /robots.txt
 eleventyExcludeFromCollections: true
 ---
-{#- 검색을 여는지는 site.json 의 indexable 한 칸으로 정한다. 여는 날 전에는 false(모두 막음). -#}
-{%- if v.site.indexable -%}
+{#- 로봇은 늘 들어오게 둔다. 여는 날 전(site.json 의 indexable 이 false)에 검색에서 빼는 일은 페이지마다의 noindex 가 한다.
+    robots.txt 로 막으면 로봇이 그 noindex 를 읽지 못해, 다른 곳에 링크가 있을 때 주소만 검색에 나올 수 있다(docs/설계/검색준비.md 4-3, 5).
+    사이트맵 줄은 검색을 연 뒤에만 적는다. -#}
 User-agent: *
 Allow: /
-
+{% if v.site.indexable %}
 Sitemap: {{ v.site.url }}/sitemap.xml
-{% else -%}
-User-agent: *
-Disallow: /
 {% endif -%}

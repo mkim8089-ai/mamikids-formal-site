@@ -21,6 +21,13 @@ if (!existsSync(ROOT)) {
   process.exit(1);
 }
 const site = JSON.parse(readFileSync("src/_data/site.json", "utf8"));
+// 본보기 빌드는 '검색을 연 뒤'의 모습이다(sample.json 의 site.indexable). 여는 날에 한 줄로 바뀌는 것들(대표 주소, og:url, 사이트맵, 소유 확인 값)을 미리 본다.
+if (SAMPLE) {
+  const smp = JSON.parse(readFileSync("src/_data/sample.json", "utf8")).site || {};
+  if ("indexable" in smp) site.indexable = smp.indexable;
+  if (smp.verification) site.verification = smp.verification;
+}
+const canonPages = new Set(); // 대표 주소가 적힌 페이지(사이트맵과 맞대어 본다)
 const files = walk(ROOT);
 const htmlFiles = files.filter((f) => f.endsWith(".html"));
 const pages = new Map(htmlFiles.map((f) => [f, readFileSync(f, "utf8")]));
@@ -121,6 +128,19 @@ for (const [file, html] of pages) {
   if (site.indexable && !hidden && !noindex) {
     const canon = (html.match(/<link rel="canonical" href="([^"]*)"/) || [])[1];
     if (!canon || !canon.startsWith(site.url + "/") || canon.includes("?")) errors.push(`${name}: 대표 주소(canonical)가 없거나 꼴이 다름 → ${canon}`);
+    else canonPages.add(canon);
+    const ogUrl = (html.match(/<meta property="og:url" content="([^"]*)"/) || [])[1];
+    if (canon && ogUrl !== canon) errors.push(`${name}: og:url 이 대표 주소와 다름 → ${ogUrl}`);
+    const wantCanon = site.url + (name.endsWith("/index.html") ? name.slice(0, -"index.html".length) : name);
+    if (canon && canon !== wantCanon) errors.push(`${name}: 대표 주소가 이 페이지의 주소가 아님 → ${canon}`);
+  }
+  if (noindex && /<link rel="canonical"/.test(html)) errors.push(`${name}: 검색에서 빼는 페이지에 대표 주소가 적혀 있음`);
+  // 소유 확인 값(네이버, 구글): 값이 있으면 모든 페이지의 머리에 그대로 있어야 한다. 한번 넣은 뒤 빠지면 등록이 풀린다(검색준비.md 9번).
+  for (const [k, metaName] of [["naver", "naver-site-verification"], ["google", "google-site-verification"]]) {
+    const val = site.verification && site.verification[k];
+    const got = (html.match(new RegExp(`<meta name="${metaName}" content="([^"]*)"`)) || [])[1];
+    if (val && got !== val) errors.push(`${name}: ${metaName} 값이 없거나 다름`);
+    if (!val && got !== undefined) errors.push(`${name}: site.json 에 없는 ${metaName} 값이 들어 있음`);
   }
 
   // 검색용 꼬리표(JSON-LD): 읽히는지, 빈 값이 없는지
@@ -147,6 +167,7 @@ for (const [file, html] of pages) {
   for (const m of html.matchAll(/<(a|link|script|img|source)\b[^>]*?\b(?:href|src)="([^"]+)"/g)) {
     const [, tag, url] = m;
     if (/^(mailto:|data:)/.test(url)) continue;
+    if (tag === "link" && /\brel="canonical"/.test(m[0])) continue; // 대표 주소는 불러오는 파일이 아니다(꼴은 위에서 봄). 2026-12-17: 검색을 연 본보기 빌드에서 이 줄이 '바깥 파일'로 걸리는 것을 찾아 고침
     if (url.startsWith("tel:")) {
       const ok = [site.contact.phone, site.company.phone].filter(Boolean).map((p) => `tel:${p}`);
       if (!SAMPLE && !ok.includes(url)) errors.push(`${name}: site.json 에 없는 전화 링크 ${url}`);
@@ -204,12 +225,27 @@ for (const [file, html] of pages) {
       else if (/<meta name="robots" content="noindex/.test(pages.get(t) ?? "") && site.indexable) errors.push(`sitemap.xml: 검색에서 뺀 페이지가 적혀 있음 ${m[1]}`);
     }
     if (xml.includes("/404")) errors.push("sitemap.xml 에 없는 주소 안내가 적혀 있음");
+    // 사이트맵과 대표 주소가 적힌 페이지는 같은 묶음이어야 한다(검색에 알리는 페이지 = 사이트맵의 주소)
+    if (site.indexable) {
+      const inMap = new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
+      for (const u of canonPages) if (!inMap.has(u)) errors.push(`sitemap.xml: 검색에 알리는 페이지가 빠져 있음 ${u}`);
+      for (const u of inMap) if (!canonPages.has(u)) errors.push(`sitemap.xml: 대표 주소가 없는 페이지가 적혀 있음 ${u}`);
+      if (inMap.size !== (xml.match(/<loc>/g) || []).length) errors.push("sitemap.xml: 같은 주소가 두 번 적혀 있음");
+      notes.push(`검색을 연 모습: 사이트맵 ${inMap.size}줄이 대표 주소가 적힌 페이지와 같음`);
+    }
   }
   if (!robots) errors.push("robots.txt 없음");
-  const blocked = /^Disallow: \/$/m.test(robots);
-  if (site.indexable && (blocked || !robots.includes(`Sitemap: ${site.url}/sitemap.xml`))) errors.push("robots.txt: 검색을 열었는데 막혀 있거나 Sitemap 줄이 없음");
-  if (!site.indexable && !blocked) errors.push("robots.txt: 여는 날 전인데 검색이 막혀 있지 않음");
-  if (!site.indexable) notes.push("검색 차단 중(site.json 의 indexable: false). 여는 날 true 로 바꾸면 robots.txt, noindex, 대표 주소, og:url 이 함께 바뀜");
+  // 로봇은 늘 들어오게 둔다. 여는 날 전에 검색에서 빼는 일은 noindex 가 한다(robots.txt 로 막으면 로봇이 noindex 를 읽지 못함. 검색준비.md 4-3).
+  const blocked = /^Disallow:\s*\/\s*$/m.test(robots);
+  const hasSitemapLine = robots.includes(`Sitemap: ${site.url}/sitemap.xml`);
+  const locs = existsSync(sitemapFile) ? (readFileSync(sitemapFile, "utf8").match(/<loc>/g) || []).length : 0;
+  if (blocked) errors.push("robots.txt: 로봇을 막고 있음(막으면 페이지의 noindex 를 읽지 못함. 검색에서 빼는 일은 site.json 의 indexable 로)");
+  if (!/^User-agent: \*$/m.test(robots) || !/^Allow: \/$/m.test(robots)) errors.push("robots.txt: 'User-agent: *' 와 'Allow: /' 줄이 없음");
+  if (site.indexable && !hasSitemapLine) errors.push("robots.txt: 검색을 열었는데 Sitemap 줄이 없음");
+  if (site.indexable && !locs) errors.push("sitemap.xml: 검색을 열었는데 주소가 하나도 없음");
+  if (!site.indexable && /^Sitemap:/m.test(robots)) errors.push("robots.txt: 여는 날 전인데 Sitemap 줄이 있음");
+  if (!site.indexable && locs) errors.push(`sitemap.xml: 여는 날 전인데 주소가 ${locs}줄 적혀 있음`);
+  if (!site.indexable) notes.push("검색에서 빼는 중(site.json 의 indexable: false. 모든 페이지에 noindex, 사이트맵은 빔). 여는 날 true 로 바꾸면 noindex, 대표 주소, og:url, 사이트맵, robots.txt 의 Sitemap 줄이 함께 바뀜");
 }
 
 // 비밀 값(구글 Apps Script 주소 같은 것)이 결과물에 들어가지 않았는지

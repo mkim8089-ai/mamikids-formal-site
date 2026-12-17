@@ -25,3 +25,5 @@ jobs:
       - run: npm run check:screens
       # 본보기 빌드(화면 검사가 만든 _site_sample)의 글자도 한 번 본다
       - run: node scripts/check-site.mjs _site_sample --sample
+      # 떠 있는 사이트 검사(check:live)가 제대로 잡아내는지, 이 컴퓨터 안의 작은 서버로 본다(바깥으로 나가지 않음)
+      - run: npm run check:live:self
