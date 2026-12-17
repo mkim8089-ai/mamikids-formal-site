@@ -3,6 +3,7 @@
 // 보는 것: 회사 정보와 연락처, 매장, 대여 규정의 값(terms.json), 서지 않은 안내 화면과 답이 없는 질문, 아직 만들지 않은 페이지, 옷마다의 값(check-products.mjs --open).
 // 약관 셋(D3b): 빈 값, 시행일, 대표가 읽은 날, 글이 바탕으로 삼은 것과 어긋난 것, 넣기 전에 사람이 다시 볼 줄. 대여하는 옷마다의 '옷값'은 옷마다의 값에서 본다(rent.value).
 // 신청서(D4b): 대여 예약 신청 화면이 서지 않는 까닭(src/_lib/apply.js 의 applyStatus).
+// 사이트 밖에서 쓰는 글(D5b): 매장용 대여 확인서와 카페24 에 넣을 글을 뽑을 수 있는지(src/_lib/handout.js).
 // 쓰는 법: npm run check:open   (걸린 것이 있으면 종료 코드 2)
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -10,6 +11,7 @@ import { buildCatalog } from "../src/_lib/catalog.js";
 import { buildGuide } from "../src/_lib/guide.js";
 import { buildLegal } from "../src/_lib/legal.js";
 import { applyStatus } from "../src/_lib/apply.js";
+import { buildHandout } from "../src/_lib/handout.js";
 const read = (f) => JSON.parse(readFileSync(`src/_data/${f}`, "utf8"));
 const site = read("site.json"), terms = read("terms.json"), nav = read("nav.json"), guideText = read("guide.json");
 const groups = [];
@@ -61,6 +63,10 @@ for (const d of legal.docs) {
 }
 if (legalItems.length) legalItems.push("세 글을 법무사나 변호사에게 보였는지(Claude 는 법률 전문가가 아님. 약관초안.md 맨 위)");
 group("약관 셋 (이용약관, 대여 약관, 개인정보처리방침)", legalItems);
+
+// 3-3. 사이트 밖에서 쓰는 글(D5b): 매장용 대여 확인서와 카페24 에 넣을 글. 까닭은 위 칸들과 겹쳐서 수만 적는다(낱낱은 npm run handout)
+const handout = buildHandout({ site, terms, legal });
+group("매장용 대여 확인서와 카페24 에 넣을 글 (값이 차면 npm run handout 으로 뽑음. 넣을글과확인서.md)", [handout.slip, ...handout.shop.parts].filter((x) => !x.on).map((x) => `'${x.title || handout.slip.file}': 아직 뽑을 수 없음(까닭 ${x.why.length}가지)`));
 
 // 4. 서지 않은 화면, 답이 없는 질문
 const cat = buildCatalog(false);
