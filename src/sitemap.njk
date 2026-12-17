@@ -2,9 +2,11 @@
 permalink: /sitemap.xml
 eleventyExcludeFromCollections: true
 ---
-{#- 검색에 알리는 페이지만(v.seo 의 index 가 true 인 것). 대표 주소는 site.json 의 url 하나. -#}
+{#- 검색에 알리는 페이지만(v.seo 의 index 가 true 인 것). 대표 주소는 site.json 의 url 하나.
+    여는 날 전(site.json 의 indexable 이 false)에는 주소를 하나도 적지 않는다(검색준비.md 4-3). -#}
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- if v.site.indexable %}
 {%- for p in collections.all %}
 {%- set k = p.data.part.key if p.data.part else p.data.seoKey %}
 {%- if k and v.seo[k].index %}
@@ -19,4 +21,5 @@ eleventyExcludeFromCollections: true
 {%- for p in catalog.products %}
   <url><loc>{{ v.site.url }}{{ p.url }}</loc></url>
 {%- endfor %}
+{%- endif %}
 </urlset>
