@@ -13,10 +13,12 @@
     "check": "node scripts/check-site.mjs",
     "check:screens": "node scripts/check-screens.mjs",
     "check:reserve": "node scripts/check-reserve.mjs",
+    "handout": "node scripts/make-handout.mjs",
+    "check:handout": "node scripts/check-handout.mjs",
     "check:live": "node scripts/check-live.mjs",
     "check:live:self": "node scripts/check-live-self.mjs",
     "shots": "node scripts/check-screens.mjs --shots",
-    "test": "npm run check:data && npm run check:reserve && npm run build && npm run check && npm run check:screens && node scripts/check-site.mjs _site_sample --sample && npm run check:live:self",
+    "test": "npm run check:data && npm run check:reserve && npm run check:handout && npm run build && npm run check && npm run check:screens && node scripts/check-site.mjs _site_sample --sample && npm run check:live:self",
     "images": "node scripts/images.mjs"
   },
   "engines": {
